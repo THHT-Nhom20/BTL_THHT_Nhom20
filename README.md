@@ -7,21 +7,17 @@ Kho lưu trữ chứa **mã nguồn, tệp cấu hình, kịch bản khởi tạ
 
 ```text
 BTL_THHT_Nhom20/
-├── README.md                  # Tài liệu tổng quan & hướng dẫn chạy lại demo
+├── README.md                  # Tài liệu tổng quan & hướng dẫn chạy demo
 ├── .gitignore                 # Loại bỏ .venv, .env, cache & tệp tạm
-├── requirements.txt           # Danh sách thư viện Python (FastAPI, SQLAlchemy, PyMySQL, httpx, pytest)
+├── requirements.txt           # Danh sách thư viện Python của dự án
 ├── .env.example               # Mẫu cấu hình kết nối 3 CSDL độc lập & URL dịch vụ
-├── data/
-│   └── seed_students.json     # 12 sinh viên giả lập chuẩn (@example.edu.vn, 0% dữ liệu thật)
-├── scripts/
-│   ├── init_databases.sql     # Khởi tạo 3 DB độc lập + 3 user MySQL phân quyền cô lập
-│   └── seed_data.py           # Nạp / đặt lại dữ liệu giả lập (clean & demo-drift)
-├── shared/
-│   └── validators.py          # Quy tắc chuẩn hóa & kiểm tra dữ liệu dùng chung
+├── data/                      # Dữ liệu sinh viên giả lập
+├── scripts/                   # Kịch bản khởi tạo 3 CSDL MySQL độc lập & nạp dữ liệu mẫu
+├── shared/                    # Hàm chuẩn hóa & kiểm tra dữ liệu dùng chung
 ├── services/
-│   ├── academic/              # Academic Service (:8001) — Authoritative Source <-> academic_db
-│   ├── lms/                   # LMS Service (:8002) — Downstream Consumer <-> lms_db
-│   └── sync/                  # Sync Service (:8003) — Integration Middleware <-> sync_db (+ Dashboard)
+│   ├── academic/              # Academic Service (:8001) — Nguồn gốc <-> academic_db
+│   ├── lms/                   # LMS Service (:8002) — Hệ thống đích <-> lms_db
+│   └── sync/                  # Sync Service (:8003) — Trung gian đồng bộ <-> sync_db (+ Dashboard)
 ├── postman/                   # Bộ Postman Collection & Environment kiểm thử 5 kịch bản
 ├── tests/                     # Bộ kiểm thử tự động pytest (Academic, LMS, Sync E2E)
 └── docs/                      # Sơ đồ kiến trúc, minh chứng kiểm thử & tài liệu báo cáo
