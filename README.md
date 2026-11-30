@@ -6,7 +6,7 @@ Kho lưu trữ chứa **mã nguồn, tệp cấu hình, kịch bản khởi tạ
 ## Cấu trúc Thư mục Dự án
 
 ```text
-BTL_THHT_ChuDe01/
+BTL_THHT_Nhom20/
 ├── README.md                  # Tài liệu tổng quan & hướng dẫn chạy lại demo
 ├── .gitignore                 # Loại bỏ .venv, .env, cache & tệp tạm
 ├── requirements.txt           # Danh sách thư viện Python (FastAPI, SQLAlchemy, PyMySQL, httpx, pytest)
