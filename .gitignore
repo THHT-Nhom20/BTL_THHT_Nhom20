@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Local secrets & runtime configs (NEVER commit real DB passwords)
+.env
+.env.local
+.env.*.local
+
+# Local SQLite test databases & logs
+*.db
+*.sqlite
+*.sqlite3
+logs/
+
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

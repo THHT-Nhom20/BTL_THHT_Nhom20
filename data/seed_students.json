@@ -1,0 +1,93 @@
+{
+  "description": "Synthetic dataset of 12 fictional students (SV001-SV012) for Topic 01 Academic <-> LMS sync demo. 0% real PII.",
+  "students": [
+    {
+      "student_id": "SV001",
+      "full_name": "Nguyen Van An",
+      "email": "an.nguyen.old@example.edu.vn",
+      "class_code": "D22CQIS01",
+      "status": "ACTIVE"
+    },
+    {
+      "student_id": "SV002",
+      "full_name": "Tran Thi Binh",
+      "email": "binh.tran.old@example.edu.vn",
+      "class_code": "D22CQIS01",
+      "status": "ACTIVE"
+    },
+    {
+      "student_id": "SV003",
+      "full_name": "Le Hoang Cuong",
+      "email": "cuong.le@example.edu.vn",
+      "class_code": "D22CQIS01",
+      "status": "ACTIVE"
+    },
+    {
+      "student_id": "SV004",
+      "full_name": "Pham Minh Dung",
+      "email": "dung.pham@example.edu.vn",
+      "class_code": "D22CQIS01",
+      "status": "ACTIVE"
+    },
+    {
+      "student_id": "SV005",
+      "full_name": "Hoang Gia Em",
+      "email": "em.hoang@example.edu.vn",
+      "class_code": "D22CQIS02",
+      "status": "ACTIVE"
+    },
+    {
+      "student_id": "SV006",
+      "full_name": "Vu Thi Phuong",
+      "email": "phuong.vu@example.edu.vn",
+      "class_code": "D22CQIS02",
+      "status": "ACTIVE"
+    },
+    {
+      "student_id": "SV007",
+      "full_name": "Dang Quoc Gia",
+      "email": "gia.dang@example.edu.vn",
+      "class_code": "D22CQIS02",
+      "status": "ACTIVE"
+    },
+    {
+      "student_id": "SV008",
+      "full_name": "Bui Ngoc Ha",
+      "email": "ha.bui@example.edu.vn",
+      "class_code": "D22CQIS02",
+      "status": "ACTIVE"
+    },
+    {
+      "student_id": "SV009",
+      "full_name": "Do Quang Huy",
+      "email": "huy.do@example.edu.vn",
+      "class_code": "D22CQIS03",
+      "status": "ACTIVE"
+    },
+    {
+      "student_id": "SV010",
+      "full_name": "Ngo Thanh Kien",
+      "email": "kien.ngo@example.edu.vn",
+      "class_code": "D22CQIS03",
+      "status": "ACTIVE"
+    },
+    {
+      "student_id": "SV011",
+      "full_name": "Duong Thi Lan",
+      "email": "lan.duong@example.edu.vn",
+      "class_code": "D22CQIS03",
+      "status": "INACTIVE"
+    },
+    {
+      "student_id": "SV012",
+      "full_name": "Ly Tuan Minh",
+      "email": "minh.ly@example.edu.vn",
+      "class_code": "D22CQIS03",
+      "status": "GRADUATED"
+    }
+  ],
+  "demo_drift_overrides": {
+    "SV001": "an.nguyen.new@example.edu.vn",
+    "SV002": "binh.tran.new@example.edu.vn"
+  }
+}
