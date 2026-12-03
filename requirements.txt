@@ -1,0 +1,11 @@
+# Dependencies for BTL Topic 01: Academic <-> LMS Data Sync
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+sqlalchemy>=2.0.35
+pymysql>=1.1.1
+cryptography>=43.0.0
+pydantic[email]>=2.10.0
+email-validator>=2.2.0
+httpx>=0.28.0
+python-dotenv>=1.0.1
+pytest>=8.3.0
