@@ -1,0 +1,463 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-0001-4000-9000-000000000001",
+		"name": "Topic 01 - Academic <-> LMS Sync Suite",
+		"description": "Bộ kiểm thử hợp đồng API (Contract Tests), tính lũy đẳng (Idempotency) và xử lý ngoại lệ (Fault Handling) cho BTL Nhập môn Tích hợp Hệ thống - Chủ đề 01.\n\nHướng dẫn chạy chuẩn:\n1. Chọn Environment 'Topic 01 - Academic LMS Sync (Local)'.\n2. Chạy `python scripts/seed_data.py --mode clean` trước khi bắt đầu.\n3. Chạy tuần tự request 01 -> 05.\n4. Trước khi chạy `06_Error_LMS_Down`, dừng Terminal 2 (`lms_service :8002`), gửi request để nhận `503 TARGET_UNAVAILABLE`, sau đó khởi động lại `:8002` và chạy lại để kiểm chứng phục hồi.\n5. Chạy `07_Error_Invalid_Data` và `08_Inspect_Sync_Logs`.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "01_Health",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status code is 200 OK', function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test('Sync service and dependencies (Academic & LMS) are UP', function () {",
+							"    const body = pm.response.json();",
+							"    pm.expect(body.service).to.eql('sync-service');",
+							"    pm.expect(body.status).to.eql('UP');",
+							"    pm.expect(body.dependencies).to.be.an('object');",
+							"    pm.expect(body.dependencies.academic).to.eql('UP');",
+							"    pm.expect(body.dependencies.lms).to.eql('UP');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{sync_url}}/health",
+					"host": [
+						"{{sync_url}}"
+					],
+					"path": [
+						"health"
+					]
+				},
+				"description": "Kiểm tra trạng thái Sync Service (:8003) cùng 2 hệ thống phụ thuộc Academic (:8001) và LMS (:8002)."
+			},
+			"response": []
+		},
+		{
+			"name": "02_Before_Sync_Compare",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status code is 200 OK', function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test('Compare returns 12 students from both Academic and LMS', function () {",
+							"    const body = pm.response.json();",
+							"    const targetId = pm.environment.get('student_id') || 'SV001';",
+							"    pm.expect(body.compared_at).to.be.a('string').and.not.be.empty;",
+							"    pm.expect(body.summary).to.be.an('object');",
+							"    pm.expect(body.summary.total_academic).to.eql(12);",
+							"    pm.expect(body.summary.total_lms).to.eql(12);",
+							"    pm.expect(body.items).to.be.an('array').with.lengthOf(12);",
+							"    const found = body.items.find(function (item) { return item.student_id === targetId; });",
+							"    pm.expect(found, 'Expected student_id in compare items').to.be.an('object');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{sync_url}}/api/v1/compare",
+					"host": [
+						"{{sync_url}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"compare"
+					]
+				},
+				"description": "Đối chiếu song song dữ liệu Academic DB và LMS DB trước khi thay đổi/đồng bộ (Kịch bản 1 - Trước đồng bộ)."
+			},
+			"response": []
+		},
+		{
+			"name": "03_Update_Email_Academic",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status code is 200 OK', function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test('Academic email updated and previous_email returned', function () {",
+							"    const body = pm.response.json();",
+							"    const targetId = (pm.environment.get('student_id') || 'SV001').toUpperCase();",
+							"    const expectedEmail = (pm.collectionVariables.get('new_email') || 'sv1.new@gmail.com').trim().toLowerCase();",
+							"    pm.expect(body.previous_email).to.be.a('string').and.not.be.empty;",
+							"    pm.expect(body.student).to.be.an('object');",
+							"    pm.expect(body.student.student_id).to.eql(targetId);",
+							"    pm.expect(body.student.email).to.eql(expectedEmail);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"email\": \"{{new_email}}\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{academic_url}}/api/v1/students/{{student_id}}/email",
+					"host": [
+						"{{academic_url}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"students",
+						"{{student_id}}",
+						"email"
+					]
+				},
+				"description": "Cập nhật email cho sinh viên {{student_id}} trên Academic (:8001) để tạo tình huống Data Silo (Academic có email mới, LMS vẫn giữ email cũ)."
+			},
+			"response": []
+		},
+		{
+			"name": "04_Sync_All",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status code is 200 OK', function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test('Full sync succeeded without errors and returned run_id', function () {",
+							"    const body = pm.response.json();",
+							"    const targetId = (pm.environment.get('student_id') || 'SV001').toUpperCase();",
+							"    pm.expect(body.run_id).to.be.a('string').and.not.be.empty;",
+							"    pm.expect(body.sync_mode).to.eql('FULL');",
+							"    pm.expect(body.summary.total_records).to.eql(12);",
+							"    pm.expect(body.summary.failed_count).to.eql(0);",
+							"    pm.expect(body.summary.rejected_count).to.eql(0);",
+							"    const row = body.results.find(function (r) { return r.student_id === targetId; });",
+							"    pm.expect(row, 'Result entry for target student').to.be.an('object');",
+							"    pm.expect(['SUCCESS', 'UNCHANGED']).to.include(row.status);",
+							"    pm.collectionVariables.set('last_run_id', body.run_id);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"triggered_by\": \"postman\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{sync_url}}/api/v1/sync/all",
+					"host": [
+						"{{sync_url}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"sync",
+						"all"
+					]
+				},
+				"description": "Kích hoạt đồng bộ toàn bộ 12 sinh viên từ Academic sang LMS qua Sync Middleware (:8003) và ghi nhật ký vào sync_db (Kịch bản 2)."
+			},
+			"response": []
+		},
+		{
+			"name": "05_Idempotent_Resync",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status code is 200 OK', function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test('Idempotent re-sync yields 12 UNCHANGED and 0 new writes', function () {",
+							"    const body = pm.response.json();",
+							"    pm.expect(body.sync_mode).to.eql('FULL');",
+							"    pm.expect(body.summary.total_records).to.eql(12);",
+							"    pm.expect(body.summary.unchanged_count).to.eql(12);",
+							"    pm.expect(body.summary.success_count).to.eql(0);",
+							"    pm.expect(body.summary.rejected_count).to.eql(0);",
+							"    pm.expect(body.summary.failed_count).to.eql(0);",
+							"    body.results.forEach(function (item) {",
+							"        pm.expect(item.action).to.eql('NOOP');",
+							"        pm.expect(item.status).to.eql('UNCHANGED');",
+							"    });",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"triggered_by\": \"postman\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{sync_url}}/api/v1/sync/all",
+					"host": [
+						"{{sync_url}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"sync",
+						"all"
+					]
+				},
+				"description": "Chạy lại POST /api/v1/sync/all ngay sau bước 04 để chứng minh tính lũy đẳng (Idempotency): toàn bộ 12 sinh viên trả về NOOP / UNCHANGED, success_count = 0, không tạo bản ghi trùng (Kịch bản 3)."
+			},
+			"response": []
+		},
+		{
+			"name": "06_Error_LMS_Down",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status code is 503 Service Unavailable when LMS is stopped', function () {",
+							"    pm.response.to.have.status(503);",
+							"});",
+							"",
+							"pm.test('Returns TARGET_UNAVAILABLE/TARGET_TIMEOUT and logs FAILED', function () {",
+							"    const body = pm.response.json();",
+							"    pm.expect(body.run_id).to.be.a('string').and.not.be.empty;",
+							"    pm.expect(['TARGET_UNAVAILABLE', 'TARGET_TIMEOUT']).to.include(body.error_code);",
+							"    pm.expect(body.summary.failed_count).to.be.at.least(1);",
+							"    pm.expect(body.results).to.be.an('array').and.not.be.empty;",
+							"    pm.expect(body.results[0].student_id).to.eql('SV002');",
+							"    pm.expect(body.results[0].status).to.eql('FAILED');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"triggered_by\": \"postman\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{sync_url}}/api/v1/sync/students/SV002",
+					"host": [
+						"{{sync_url}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"sync",
+						"students",
+						"SV002"
+					]
+				},
+				"description": "Kịch bản 4 (Kiểm thử lỗi LMS không sẵn sàng):\n1. Tắt Terminal 2 (`lms_service :8002`, nhấn Ctrl+C).\n2. Gửi request này -> kỳ vọng HTTP 503 trong < 5 giây với `error_code: TARGET_UNAVAILABLE` và bản ghi `FAILED` trong `sync_logs`.\n3. Bật lại Terminal 2 (`:8002`) và gửi lại để xác nhận phục hồi thành công."
+			},
+			"response": []
+		},
+		{
+			"name": "07_Error_Invalid_Data",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status code is 422 Unprocessable Entity', function () {",
+							"    pm.response.to.have.status(422);",
+							"});",
+							"",
+							"pm.test('Invalid payload is REJECTED and does not modify LMS', function () {",
+							"    const body = pm.response.json();",
+							"    pm.expect(body.run_id).to.be.a('string').and.not.be.empty;",
+							"    pm.expect(body.student_id).to.eql('SV003');",
+							"    pm.expect(body.status).to.eql('REJECTED');",
+							"    pm.expect(body.error_code).to.eql('INVALID_DATA');",
+							"    pm.expect(body.lms_modified).to.eql(false);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"student_id\": \"SV003\",\n  \"full_name\": \"Nguyễn Sinh Viên 3\",\n  \"email\": \"email-khong-hop-le\",\n  \"class_code\": \"B24DCCC003\",\n  \"status\": \"ACTIVE\",\n  \"triggered_by\": \"postman\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{sync_url}}/api/v1/sync/custom",
+					"host": [
+						"{{sync_url}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"sync",
+						"custom"
+					]
+				},
+				"description": "Kịch bản 5 (Kiểm thử lỗi dữ liệu không hợp lệ): gửi email sai định dạng qua POST /api/v1/sync/custom -> kỳ vọng HTTP 422, status REJECTED, error_code INVALID_DATA, lms_modified = false (dữ liệu hợp lệ của SV003 trên LMS được bảo toàn nguyên vẹn)."
+			},
+			"response": []
+		},
+		{
+			"name": "08_Inspect_Sync_Logs",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status code is 200 OK', function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test('Audit logs returned with structured fields', function () {",
+							"    const body = pm.response.json();",
+							"    pm.expect(body.total).to.be.at.least(1);",
+							"    pm.expect(body.items).to.be.an('array').and.not.be.empty;",
+							"    const first = body.items[0];",
+							"    pm.expect(first).to.have.all.keys(",
+							"        'id', 'run_id', 'timestamp', 'student_id',",
+							"        'action', 'old_email', 'new_email',",
+							"        'status', 'error_code', 'error_message'",
+							"    );",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{sync_url}}/api/v1/sync/logs?limit=50",
+					"host": [
+						"{{sync_url}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"sync",
+						"logs"
+					],
+					"query": [
+						{
+							"key": "limit",
+							"value": "50"
+						}
+					]
+				},
+				"description": "Tra cứu nhật ký kiểm toán đồng bộ (sync_logs trong sync_db) để kiểm chứng đủ các trạng thái SUCCESS, UNCHANGED, FAILED và REJECTED."
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "new_email",
+			"value": "sv1.new@gmail.com",
+			"type": "string"
+		},
+		{
+			"key": "last_run_id",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
