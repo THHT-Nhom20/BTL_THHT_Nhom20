@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Dashboard — Tích hợp Academic ↔ LMS (Chủ đề 01)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --info: #0284c7;
+      --info-bg: #f0f9ff;
+      --info-border: #bae6fd;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 20px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header */
+    .header-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .brand-subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .health-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .health-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .health-badge.up {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .health-badge.down {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .header-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .url-config {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .url-config label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .link-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+
+    .link-pill:hover {
+      background: #dbeafe;
+    }
+
+    /* Controls & Inputs */
+    input, select, button {
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .input, .select {
+      height: 36px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .input-sm {
+      height: 32px;
+      font-size: 12px;
+      padding: 4px 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #b91c1c;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-alt);
+    }
+
+    /* Toast / Banner */
+    .banner {
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .banner.show {
+      display: flex;
+    }
+
+    .banner.info {
+      background: var(--info-bg);
+      border-color: var(--info-border);
+      color: #0369a1;
+    }
+
+    .banner.success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: #065f46;
+    }
+
+    .banner.warning {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: #92400e;
+    }
+
+    .banner.error {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: #991b1b;
+    }
+
+    .banner-close {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+      font-size: 14px;
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-soft);
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .kpi-card.kpi-success .kpi-value { color: var(--success); }
+    .kpi-card.kpi-warning .kpi-value { color: var(--warning); }
+    .kpi-card.kpi-danger .kpi-value { color: var(--danger); }
+
+    .kpi-foot {
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    /* Demo Control Panel (3 Cards) */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .result-box {
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      min-height: 76px;
+    }
+
+    .result-box.success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: #065f46;
+    }
+
+    .result-box.warning {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: #92400e;
+    }
+
+    .result-box.error {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: #991b1b;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Data Tables */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 13px;
+    }
+
+    thead th {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tbody tr.row-drift {
+      background: #fffdf5;
+    }
+
+    tbody tr.row-missing {
+      background: #fff9f9;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .pill-synced, .pill-success {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .pill-drift, .pill-unchanged {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border-color: var(--warning-border);
+    }
+
+    .pill-missing, .pill-failed, .pill-rejected {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .pill-action {
+      background: var(--info-bg);
+      color: var(--info);
+      border-color: var(--info-border);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-soft);
+      font-size: 13px;
+    }
+
+    .run-id-chip {
+      display: inline-block;
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: bottom;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    @media (max-width: 1080px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 12px 12px 28px;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 1. Header & Service Health -->
+    <header class="header-card">
+      <div class="header-top">
+        <div>
+          <h1 class="brand-title">Bảng điều khiển Demo Đồng bộ Dữ liệu: Academic ↔ LMS</h1>
+          <p class="brand-subtitle">
+            BTL Nhập môn Tích hợp Hệ thống (Chủ đề 01) — Đối chiếu Data Silo, Đồng bộ một chiều Lũy đẳng &amp; Nhật ký Kiểm toán
+          </p>
+        </div>
+        <div class="health-strip" aria-label="Trạng thái 3 dịch vụ">
+          <span id="badge-sync" class="health-badge"><span class="dot"></span>Sync :8003 — Đang kiểm tra</span>
+          <span id="badge-academic" class="health-badge"><span class="dot"></span>Academic :8001 — Đang kiểm tra</span>
+          <span id="badge-lms" class="health-badge"><span class="dot"></span>LMS :8002 — Đang kiểm tra</span>
+        </div>
+      </div>
+
+      <div class="header-toolbar">
+        <div class="url-config">
+          <label for="academic-url-input">URL Academic (đổi email CORS):</label>
+          <input id="academic-url-input" class="input input-sm mono" type="url" value="http://localhost:8001" style="width: 220px;" />
+          <button id="save-academic-url-btn" type="button" class="btn btn-secondary btn-sm">Lưu URL</button>
+          <button id="refresh-all-btn" type="button" class="btn btn-primary btn-sm">Làm mới tất cả</button>
+        </div>
+        <nav class="quick-links" aria-label="Swagger UI">
+          <a class="link-pill" href="/docs" target="_blank" rel="noopener">Sync Swagger (:8003)</a>
+          <a id="link-academic-docs" class="link-pill" href="http://localhost:8001/docs" target="_blank" rel="noopener">Academic Swagger (:8001)</a>
+          <a class="link-pill" href="http://localhost:8002/docs" target="_blank" rel="noopener">LMS Swagger (:8002)</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Action Feedback Banner -->
+    <div id="global-banner" class="banner" role="status" aria-live="polite">
+      <div id="global-banner-text"></div>
+      <button id="global-banner-close" type="button" class="banner-close" aria-label="Đóng thông báo">&times;</button>
+    </div>
+
+    <!-- 2. 5 KPI Cards -->
+    <section class="kpi-grid" aria-label="Thống kê đối chiếu">
+      <div class="kpi-card">
+        <span class="kpi-label">Tổng SV Academic</span>
+        <span id="kpi-total-academic" class="kpi-value">—</span>
+        <span class="kpi-foot">Nguồn thẩm quyền (academic_db)</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Tổng SV LMS</span>
+        <span id="kpi-total-lms" class="kpi-value">—</span>
+        <span class="kpi-foot">Hệ thống đích (lms_db)</span>
+      </div>
+      <div class="kpi-card kpi-success">
+        <span class="kpi-label">Đã đồng bộ (SYNCED)</span>
+        <span id="kpi-synced" class="kpi-value">—</span>
+        <span class="kpi-foot">Khớp toàn bộ 4 trường nghiệp vụ</span>
+      </div>
+      <div class="kpi-card kpi-warning">
+        <span class="kpi-label">Lệch dữ liệu (OUT_OF_SYNC)</span>
+        <span id="kpi-out-of-sync" class="kpi-value">—</span>
+        <span class="kpi-foot">Phát hiện Data Silo</span>
+      </div>
+      <div class="kpi-card kpi-danger">
+        <span class="kpi-label">Thiếu trên LMS</span>
+        <span id="kpi-missing" class="kpi-value">—</span>
+        <span id="kpi-compared-at" class="kpi-foot">Cập nhật: —</span>
+      </div>
+    </section>
+
+    <!-- 3. Demo Control Panel (3 Cards) -->
+    <section class="controls-grid" aria-label="Điều khiển kịch bản demo">
+      <!-- Card A: Change Email on Academic -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">1. Đổi Email trên Academic</h2>
+          <span class="tag">Kịch bản 1</span>
+        </div>
+        <p class="card-desc">
+          Cập nhật email tại nguồn <strong>Academic (:8001)</strong> để tạo tình huống bất nhất dữ liệu (Data Silo) trước khi đồng bộ.
+        </p>
+        <form id="email-change-form" class="form-grid">
+          <div class="field">
+            <label for="email-student-select">Chọn sinh viên</label>
+            <select id="email-student-select" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="email-new-input">Email mới trên Academic</label>
+            <input id="email-new-input" class="input mono" type="email" placeholder="sv1.new@gmail.com" required />
+          </div>
+          <div class="btn-row">
+            <button id="suggest-email-btn" type="button" class="btn btn-secondary btn-sm">Gợi ý email mới</button>
+            <button id="update-email-btn" type="submit" class="btn btn-primary">Cập nhật Academic</button>
+          </div>
+        </form>
+        <div id="email-result-box" class="result-box">
+          Chọn sinh viên và nhấn <strong>Cập nhật Academic</strong> để quan sát trạng thái chuyển sang <code>OUT_OF_SYNC</code>.
+        </div>
+      </article>
+
+      <!-- Card B: Sync All & Idempotency -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">2. Đồng bộ Academic → LMS</h2>
+          <span class="tag">Kịch bản 2 &amp; 3</span>
+        </div>
+        <p class="card-desc">
+          Gọi <code>POST /api/v1/sync/all</code>. Nhấn lần 1 để đồng bộ thay đổi, nhấn ngay lần 2 để chứng minh <strong>tính lũy đẳng (Idempotency)</strong>.
+        </p>
+        <div class="btn-row">
+          <button id="sync-all-btn" type="button" class="btn btn-success">Đồng bộ toàn bộ (Sync All)</button>
+          <button id="reload-compare-btn" type="button" class="btn btn-secondary">Đối chiếu lại</button>
+        </div>
+        <div id="sync-result-box" class="result-box">
+          Chưa chạy lượt đồng bộ nào trong phiên này.
+        </div>
+      </article>
+
+      <!-- Card C: Invalid Data Fault Test -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">3. Kiểm thử Dữ liệu Lỗi</h2>
+          <span class="tag">Kịch bản 5 (422)</span>
+        </div>
+        <p class="card-desc">
+          Gửi payload sai định dạng qua <code>POST /api/v1/sync/custom</code> để kiểm chứng phòng vệ <code>422 REJECTED</code> và bảo toàn dữ liệu LMS.
+        </p>
+        <form id="custom-invalid-form" class="form-grid">
+          <div class="form-row-2">
+            <div class="field">
+              <label for="custom-student-id">Mã SV</label>
+              <input id="custom-student-id" class="input input-sm mono" type="text" value="SV003" required />
+            </div>
+            <div class="field">
+              <label for="custom-class-code">Mã lớp</label>
+              <input id="custom-class-code" class="input input-sm mono" type="text" value="B24DCCC003" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="custom-full-name">Họ và tên</label>
+            <input id="custom-full-name" class="input input-sm" type="text" value="Nguyễn Sinh Viên 3" required />
+          </div>
+          <div class="field">
+            <label for="custom-email">Email kiểm thử (mặc định sai định dạng)</label>
+            <input id="custom-email" class="input input-sm mono" type="text" value="email-khong-hop-le" required />
+          </div>
+          <div class="btn-row">
+            <button id="reset-invalid-btn" type="button" class="btn btn-secondary btn-sm">Khôi phục mẫu lỗi</button>
+            <button id="send-custom-btn" type="submit" class="btn btn-danger">Gửi Payload Lỗi (422)</button>
+          </div>
+        </form>
+        <div id="custom-result-box" class="result-box">
+          Sẵn sàng kiểm thử chặn dữ liệu bẩn: kỳ vọng HTTP <code>422</code>, <code>status=REJECTED</code>, <code>lms_modified=false</code>.
+        </div>
+      </article>
+    </section>
+
+    <!-- 4. Side-by-Side Comparison Table -->
+    <section class="table-card" aria-label="Bảng đối chiếu Academic và LMS">
+      <div class="table-toolbar">
+        <div>
+          <h2 class="card-title">Bảng Đối chiếu Song song: Academic DB vs LMS DB</h2>
+          <p class="card-desc">
+            Nếu dịch vụ LMS (:8002) bị tắt để thử Kịch bản 4, hệ thống sẽ báo lỗi <code>503 TARGET_UNAVAILABLE</code> ngay dưới đây nhưng vẫn giữ nguyên nhật ký bên dưới.
+          </p>
+        </div>
+        <div class="filter-group">
+          <input id="compare-search" class="input input-sm" type="search" placeholder="Tìm mã SV, tên, email..." style="width: 210px;" />
+          <select id="compare-state-filter" class="select input-sm">
+            <option value="">Tất cả trạng thái</option>
+            <option value="OUT_OF_SYNC">OUT_OF_SYNC</option>
+            <option value="SYNCED">SYNCED</option>
+            <option value="MISSING_IN_LMS">MISSING_IN_LMS</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="compare-error-banner" class="banner error" role="alert">
+        <div id="compare-error-text"></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã SV</th>
+              <th>Họ và tên</th>
+              <th>Email Academic (Nguồn)</th>
+              <th>Email LMS (Đích)</th>
+              <th>Trạng thái</th>
+              <th>Trường lệch</th>
+              <th>Thao tác nhanh</th>
+            </tr>
+          </thead>
+          <tbody id="compare-tbody">
+            <tr>
+              <td colspan="7" class="empty-state">Đang tải dữ liệu đối chiếu từ /api/v1/compare...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. Live Sync Audit Logs -->
+    <section class="table-card" aria-label="Nhật ký đồng bộ">
+      <div class="table-toolbar">
+        <div>
+          <h2 class="card-title">Nhật ký Kiểm toán Đồng bộ (Sync Audit Logs — <code>sync_db</code>)</h2>
+          <p id="logs-count-label" class="card-desc">Hiển thị các lượt đồng bộ mới nhất theo thời gian thực.</p>
+        </div>
+        <div class="filter-group">
+          <input id="log-student-filter" class="input input-sm mono" type="text" placeholder="Lọc mã SV (vd: SV001)" style="width: 155px;" />
+          <select id="log-status-filter" class="select input-sm">
+            <option value="">Tất cả trạng thái</option>
+            <option value="SUCCESS">SUCCESS</option>
+            <option value="UNCHANGED">UNCHANGED</option>
+            <option value="REJECTED">REJECTED</option>
+            <option value="FAILED">FAILED</option>
+          </select>
+          <select id="log-limit-select" class="select input-sm">
+            <option value="20">20 dòng</option>
+            <option value="50" selected>50 dòng</option>
+            <option value="100">100 dòng</option>
+          </select>
+          <button id="refresh-logs-btn" type="button" class="btn btn-secondary btn-sm">Tải lại log</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Thời gian (UTC/Local)</th>
+              <th>Mã SV</th>
+              <th>Hành động</th>
+              <th>Email cũ &rarr; Email mới</th>
+              <th>Trạng thái</th>
+              <th>Mã lỗi / Thông báo</th>
+              <th>Run ID</th>
+            </tr>
+          </thead>
+          <tbody id="logs-tbody">
+            <tr>
+              <td colspan="7" class="empty-state">Đang tải nhật ký từ /api/v1/sync/logs...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY_ACADEMIC = "thht_topic01_academic_url";
+      const DEFAULT_ACADEMIC_URL = "http://localhost:8001";
+
+      const state = {
+        academicUrl: (localStorage.getItem(STORAGE_KEY_ACADEMIC) || DEFAULT_ACADEMIC_URL).replace(/\/+$/, ""),
+        compareItems: [],
+        logs: [],
+      };
+
+      const el = {
+        academicUrlInput: document.getElementById("academic-url-input"),
+        saveAcademicUrlBtn: document.getElementById("save-academic-url-btn"),
+        refreshAllBtn: document.getElementById("refresh-all-btn"),
+        linkAcademicDocs: document.getElementById("link-academic-docs"),
+        badgeSync: document.getElementById("badge-sync"),
+        badgeAcademic: document.getElementById("badge-academic"),
+        badgeLms: document.getElementById("badge-lms"),
+        globalBanner: document.getElementById("global-banner"),
+        globalBannerText: document.getElementById("global-banner-text"),
+        globalBannerClose: document.getElementById("global-banner-close"),
+        kpiTotalAcademic: document.getElementById("kpi-total-academic"),
+        kpiTotalLms: document.getElementById("kpi-total-lms"),
+        kpiSynced: document.getElementById("kpi-synced"),
+        kpiOutOfSync: document.getElementById("kpi-out-of-sync"),
+        kpiMissing: document.getElementById("kpi-missing"),
+        kpiComparedAt: document.getElementById("kpi-compared-at"),
+        emailForm: document.getElementById("email-change-form"),
+        emailStudentSelect: document.getElementById("email-student-select"),
+        emailNewInput: document.getElementById("email-new-input"),
+        suggestEmailBtn: document.getElementById("suggest-email-btn"),
+        updateEmailBtn: document.getElementById("update-email-btn"),
+        emailResultBox: document.getElementById("email-result-box"),
+        syncAllBtn: document.getElementById("sync-all-btn"),
+        reloadCompareBtn: document.getElementById("reload-compare-btn"),
+        syncResultBox: document.getElementById("sync-result-box"),
+        customForm: document.getElementById("custom-invalid-form"),
+        customStudentId: document.getElementById("custom-student-id"),
+        customClassCode: document.getElementById("custom-class-code"),
+        customFullName: document.getElementById("custom-full-name"),
+        customEmail: document.getElementById("custom-email"),
+        resetInvalidBtn: document.getElementById("reset-invalid-btn"),
+        sendCustomBtn: document.getElementById("send-custom-btn"),
+        customResultBox: document.getElementById("custom-result-box"),
+        compareSearch: document.getElementById("compare-search"),
+        compareStateFilter: document.getElementById("compare-state-filter"),
+        compareErrorBanner: document.getElementById("compare-error-banner"),
+        compareErrorText: document.getElementById("compare-error-text"),
+        compareTbody: document.getElementById("compare-tbody"),
+        logStudentFilter: document.getElementById("log-student-filter"),
+        logStatusFilter: document.getElementById("log-status-filter"),
+        logLimitSelect: document.getElementById("log-limit-select"),
+        refreshLogsBtn: document.getElementById("refresh-logs-btn"),
+        logsCountLabel: document.getElementById("logs-count-label"),
+        logsTbody: document.getElementById("logs-tbody"),
+      };
+
+      function escapeHtml(value) {
+        if (value === null || value === undefined) return "";
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatTime(isoString) {
+        if (!isoString) return "—";
+        const parsed = new Date(isoString);
+        if (Number.isNaN(parsed.getTime())) return isoString;
+        return parsed.toLocaleString("vi-VN", {
+          hour12: false,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+      }
+
+      function showBanner(kind, htmlContent) {
+        el.globalBanner.className = "banner show " + kind;
+        el.globalBannerText.innerHTML = htmlContent;
+      }
+
+      function hideBanner() {
+        el.globalBanner.className = "banner";
+        el.globalBannerText.innerHTML = "";
+      }
+
+      function setBadge(badgeEl, label, isUp) {
+        badgeEl.className = "health-badge " + (isUp ? "up" : "down");
+        badgeEl.innerHTML = '<span class="dot"></span>' + escapeHtml(label) + " — " + (isUp ? "UP" : "DOWN");
+      }
+
+      function populateStudentSelect(items) {
+        const previousVal = el.emailStudentSelect.value;
+        const sourceList = items && items.length > 0
+          ? items.map((it) => ({ student_id: it.student_id, full_name: it.full_name, email: it.academic_email || "" }))
+          : Array.from({ length: 12 }, (_, idx) => {
+              const num = idx + 1;
+              const padded = String(num).padStart(3, "0");
+              return { student_id: "SV" + padded, full_name: "Nguyễn Sinh Viên " + num, email: "sv" + num + "@gmail.com" };
+            });
+
+        el.emailStudentSelect.innerHTML = sourceList
+          .map((item) => {
+            const label = item.student_id + " — " + item.full_name + (item.email ? " (" + item.email + ")" : "");
+            return '<option value="' + escapeHtml(item.student_id) + '">' + escapeHtml(label) + "</option>";
+          })
+          .join("");
+
+        if (previousVal && sourceList.some((it) => it.student_id === previousVal)) {
+          el.emailStudentSelect.value = previousVal;
+        }
+      }
+
+      function suggestEmailForSelected() {
+        const sid = el.emailStudentSelect.value || "SV001";
+        const num = parseInt(sid.replace(/\D/g, ""), 10) || 1;
+        const currentItem = state.compareItems.find((it) => it.student_id === sid);
+        const currentEmail = (currentItem && currentItem.academic_email ? currentItem.academic_email : "").toLowerCase();
+        const candidateA = "sv" + num + ".new@gmail.com";
+        const candidateB = "sv" + num + ".updated@gmail.com";
+        el.emailNewInput.value = currentEmail === candidateA ? candidateB : candidateA;
+      }
+
+      function renderCompareRows() {
+        const keyword = (el.compareSearch.value || "").trim().toLowerCase();
+        const stateFilter = el.compareStateFilter.value;
+
+        const filtered = state.compareItems.filter((item) => {
+          if (stateFilter && item.sync_state !== stateFilter) return false;
+          if (!keyword) return true;
+          const haystack = [
+            item.student_id,
+            item.full_name,
+            item.academic_email || "",
+            item.lms_email || "",
+          ].join(" ").toLowerCase();
+          return haystack.includes(keyword);
+        });
+
+        if (filtered.length === 0) {
+          el.compareTbody.innerHTML = '<tr><td colspan="7" class="empty-state">Không có sinh viên nào khớp bộ lọc hiện tại.</td></tr>';
+          return;
+        }
+
+        el.compareTbody.innerHTML = filtered
+          .map((item) => {
+            let pillClass = "pill-synced";
+            let rowClass = "";
+            if (item.sync_state === "OUT_OF_SYNC") {
+              pillClass = "pill-drift";
+              rowClass = "row-drift";
+            } else if (item.sync_state === "MISSING_IN_LMS") {
+              pillClass = "pill-missing";
+              rowClass = "row-missing";
+            }
+            const mismatched = item.mismatched_fields && item.mismatched_fields.length > 0
+              ? item.mismatched_fields.join(", ")
+              : "—";
+
+            return (
+              '<tr class="' + rowClass + '">' +
+              '<td class="mono"><strong>' + escapeHtml(item.student_id) + "</strong></td>" +
+              "<td>" + escapeHtml(item.full_name) + "</td>" +
+              '<td class="mono">' + escapeHtml(item.academic_email || "—") + "</td>" +
+              '<td class="mono">' + escapeHtml(item.lms_email || "Chưa có trên LMS") + "</td>" +
+              '<td><span class="pill ' + pillClass + '">' + escapeHtml(item.sync_state) + "</span></td>" +
+              '<td class="mono">' + escapeHtml(mismatched) + "</td>" +
+              '<td><div class="btn-row">' +
+              '<button type="button" class="btn btn-secondary btn-sm" data-pick-student="' + escapeHtml(item.student_id) + '">Chọn đổi email</button>' +
+              '<button type="button" class="btn btn-primary btn-sm" data-sync-student="' + escapeHtml(item.student_id) + '">Đồng bộ SV</button>' +
+              "</div></td>" +
+              "</tr>"
+            );
+          })
+          .join("");
+      }
+
+      function renderLogRows(total, items) {
+        el.logsCountLabel.textContent = "Tổng khớp bộ lọc: " + total + " bản ghi (đang hiển thị " + items.length + " dòng mới nhất).";
+        if (!items || items.length === 0) {
+          el.logsTbody.innerHTML = '<tr><td colspan="7" class="empty-state">Chưa có bản ghi nhật ký đồng bộ nào.</td></tr>';
+          return;
+        }
+
+        el.logsTbody.innerHTML = items
+          .map((entry) => {
+            let statusClass = "pill-success";
+            if (entry.status === "UNCHANGED") statusClass = "pill-unchanged";
+            else if (entry.status === "FAILED") statusClass = "pill-failed";
+            else if (entry.status === "REJECTED") statusClass = "pill-rejected";
+
+            const emailDiff = entry.old_email || entry.new_email
+              ? '<span class="mono">' + escapeHtml(entry.old_email || "—") + " &rarr; " + escapeHtml(entry.new_email || "—") + "</span>"
+              : "—";
+
+            const errText = entry.error_code
+              ? '<strong>' + escapeHtml(entry.error_code) + "</strong>" + (entry.error_message ? ": " + escapeHtml(entry.error_message) : "")
+              : (entry.error_message ? escapeHtml(entry.error_message) : "—");
+
+            return (
+              "<tr>" +
+              '<td class="mono">' + escapeHtml(formatTime(entry.timestamp)) + "</td>" +
+              '<td class="mono"><strong>' + escapeHtml(entry.student_id) + "</strong></td>" +
+              '<td><span class="pill pill-action">' + escapeHtml(entry.action) + "</span></td>" +
+              "<td>" + emailDiff + "</td>" +
+              '<td><span class="pill ' + statusClass + '">' + escapeHtml(entry.status) + "</span></td>" +
+              "<td>" + errText + "</td>" +
+              '<td><span class="run-id-chip" title="' + escapeHtml(entry.run_id) + '">' + escapeHtml(entry.run_id) + "</span></td>" +
+              "</tr>"
+            );
+          })
+          .join("");
+      }
+
+      async function fetchJson(url, options) {
+        const response = await fetch(url, options);
+        let data = null;
+        try {
+          data = await response.json();
+        } catch (_err) {
+          data = null;
+        }
+        return { ok: response.ok, status: response.status, data };
+      }
+
+      async function loadHealth() {
+        try {
+          const { status, data } = await fetchJson("/health");
+          if (!data) throw new Error("Empty /health payload");
+          setBadge(el.badgeSync, "Sync :8003", status === 200 && data.status === "UP");
+          const deps = data.dependencies || {};
+          setBadge(el.badgeAcademic, "Academic :8001", deps.academic === "UP");
+          setBadge(el.badgeLms, "LMS :8002", deps.lms === "UP");
+        } catch (_err) {
+          setBadge(el.badgeSync, "Sync :8003", false);
+          setBadge(el.badgeAcademic, "Academic :8001", false);
+          setBadge(el.badgeLms, "LMS :8002", false);
+        }
+      }
+
+      async function loadCompare() {
+        try {
+          const { ok, status, data } = await fetchJson("/api/v1/compare");
+          if (!ok || !data || !data.summary) {
+            const errCode = (data && data.error_code) || "HTTP_" + status;
+            const errMsg = (data && (data.error_message || data.message)) || "Không thể đối chiếu giữa Academic và LMS.";
+            el.compareErrorBanner.className = "banner show error";
+            el.compareErrorText.innerHTML =
+              "<strong>Lỗi đối chiếu (" + escapeHtml(errCode) + ", HTTP " + status + "):</strong> " + escapeHtml(errMsg);
+            el.compareTbody.innerHTML =
+              '<tr><td colspan="7" class="empty-state">Tạm thời không đối chiếu được do một dịch vụ nguồn/đích đang ngắt kết nối. Hãy kiểm tra badge trạng thái phía trên.</td></tr>';
+            return;
+          }
+
+          el.compareErrorBanner.className = "banner";
+          el.kpiTotalAcademic.textContent = String(data.summary.total_academic);
+          el.kpiTotalLms.textContent = String(data.summary.total_lms);
+          el.kpiSynced.textContent = String(data.summary.synced);
+          el.kpiOutOfSync.textContent = String(data.summary.out_of_sync);
+          el.kpiMissing.textContent = String(data.summary.missing_in_lms);
+          el.kpiComparedAt.textContent = "Cập nhật: " + formatTime(data.compared_at);
+
+          state.compareItems = data.items || [];
+          populateStudentSelect(state.compareItems);
+          renderCompareRows();
+        } catch (err) {
+          el.compareErrorBanner.className = "banner show error";
+          el.compareErrorText.textContent = "Không kết nối được tới /api/v1/compare: " + err.message;
+        }
+      }
+
+      async function loadLogs() {
+        const params = new URLSearchParams();
+        const sid = (el.logStudentFilter.value || "").trim().toUpperCase();
+        const statusVal = el.logStatusFilter.value;
+        const limitVal = el.logLimitSelect.value || "50";
+        if (sid) params.set("student_id", sid);
+        if (statusVal) params.set("status", statusVal);
+        params.set("limit", limitVal);
+
+        try {
+          const { ok, status, data } = await fetchJson("/api/v1/sync/logs?" + params.toString());
+          if (!ok || !data) {
+            el.logsTbody.innerHTML = '<tr><td colspan="7" class="empty-state">Lỗi tải nhật ký (HTTP ' + status + ").</td></tr>";
+            return;
+          }
+          state.logs = data.items || [];
+          renderLogRows(data.total || 0, state.logs);
+        } catch (err) {
+          el.logsTbody.innerHTML = '<tr><td colspan="7" class="empty-state">Không thể kết nối /api/v1/sync/logs: ' + escapeHtml(err.message) + "</td></tr>";
+        }
+      }
+
+      async function refreshAll() {
+        el.refreshAllBtn.disabled = true;
+        try {
+          await Promise.all([loadHealth(), loadCompare(), loadLogs()]);
+        } finally {
+          el.refreshAllBtn.disabled = false;
+        }
+      }
+
+      function saveAcademicUrl() {
+        const raw = (el.academicUrlInput.value || "").trim().replace(/\/+$/, "");
+        if (!raw) {
+          showBanner("warning", "URL Academic không được để trống.");
+          return;
+        }
+        state.academicUrl = raw;
+        localStorage.setItem(STORAGE_KEY_ACADEMIC, raw);
+        el.academicUrlInput.value = raw;
+        el.linkAcademicDocs.href = raw + "/docs";
+        showBanner("info", "Đã lưu URL Academic mới: <code>" + escapeHtml(raw) + "</code>");
+      }
+
+      async function handleEmailUpdate(event) {
+        event.preventDefault();
+        const studentId = el.emailStudentSelect.value;
+        const newEmail = (el.emailNewInput.value || "").trim();
+        if (!studentId || !newEmail) return;
+
+        el.updateEmailBtn.disabled = true;
+        el.updateEmailBtn.textContent = "Đang cập nhật...";
+        try {
+          const endpoint = state.academicUrl + "/api/v1/students/" + encodeURIComponent(studentId) + "/email";
+          const { ok, status, data } = await fetchJson(endpoint, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: newEmail }),
+          });
+
+          if (!ok) {
+            const msg = (data && (data.message || data.detail?.[0]?.msg || JSON.stringify(data))) || "Lỗi cập nhật email";
+            el.emailResultBox.className = "result-box error";
+            el.emailResultBox.innerHTML = "<strong>HTTP " + status + ":</strong> " + escapeHtml(msg);
+            showBanner("error", "Không đổi được email cho <strong>" + escapeHtml(studentId) + "</strong> (HTTP " + status + ").");
+            return;
+          }
+
+          el.emailResultBox.className = "result-box warning";
+          el.emailResultBox.innerHTML =
+            "<strong>Đã cập nhật Academic (HTTP 200):</strong> " +
+            escapeHtml(studentId) + "<br>" +
+            '<span class="mono">' + escapeHtml(data.previous_email) + " &rarr; " + escapeHtml(data.student.email) + "</span>";
+          showBanner(
+            "warning",
+            "Đã tạo tình huống <strong>Data Silo</strong> cho <strong>" + escapeHtml(studentId) +
+            "</strong>: Academic đã đổi email nhưng LMS vẫn giữ email cũ."
+          );
+          await refreshAll();
+        } catch (err) {
+          el.emailResultBox.className = "result-box error";
+          el.emailResultBox.innerHTML =
+            "<strong>Không kết nối được tới Academic:</strong> " + escapeHtml(err.message) +
+            "<br>Kiểm tra dịch vụ tại <code>" + escapeHtml(state.academicUrl) + "</code>.";
+        } finally {
+          el.updateEmailBtn.disabled = false;
+          el.updateEmailBtn.textContent = "Cập nhật Academic";
+        }
+      }
+
+      async function handleSyncAll() {
+        el.syncAllBtn.disabled = true;
+        el.syncAllBtn.textContent = "Đang đồng bộ...";
+        try {
+          const { ok, status, data } = await fetchJson("/api/v1/sync/all", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ triggered_by: "dashboard" }),
+          });
+
+          if (!ok || !data || (data.summary && data.summary.failed_count > 0)) {
+            const errCode = (data && data.error_code) || "SYNC_FAILED";
+            const errMsg = (data && data.error_message) || "Đồng bộ thất bại do hệ thống nguồn/đích không sẵn sàng.";
+            el.syncResultBox.className = "result-box error";
+            el.syncResultBox.innerHTML =
+              "<strong>HTTP " + status + " · " + escapeHtml(errCode) + "</strong><br>" +
+              escapeHtml(errMsg) +
+              (data && data.run_id ? '<br>Run ID: <code class="mono">' + escapeHtml(data.run_id) + "</code>" : "");
+            showBanner("error", "Đồng bộ gặp lỗi <strong>" + escapeHtml(errCode) + "</strong> (HTTP " + status + "). Nhật ký lỗi đã lưu vào <code>sync_db</code>.");
+          } else {
+            const s = data.summary;
+            const isIdempotentNoop = s.total_records > 0 && s.unchanged_count === s.total_records && s.success_count === 0;
+            el.syncResultBox.className = "result-box " + (isIdempotentNoop ? "warning" : "success");
+            el.syncResultBox.innerHTML =
+              "<strong>HTTP " + status + " · " + (isIdempotentNoop ? "LŨY ĐẲNG (NOOP)" : "ĐỒNG BỘ THÀNH CÔNG") + "</strong><br>" +
+              "Tổng: <strong>" + s.total_records + "</strong> | " +
+              "SUCCESS: <strong>" + s.success_count + "</strong> | " +
+              "UNCHANGED: <strong>" + s.unchanged_count + "</strong> | " +
+              "FAILED: <strong>" + s.failed_count + "</strong><br>" +
+              'Run ID: <code class="mono">' + escapeHtml(data.run_id) + "</code>";
+            showBanner(
+              isIdempotentNoop ? "info" : "success",
+              isIdempotentNoop
+                ? "Chạy lại đồng bộ thành công: <strong>" + s.unchanged_count + "/" + s.total_records + " UNCHANGED</strong> — chứng minh tính lũy đẳng (0 bản ghi trùng)."
+                : "Đồng bộ Academic → LMS hoàn tất: <strong>" + s.success_count + " cập nhật/tạo mới</strong>, " + s.unchanged_count + " không đổi."
+            );
+          }
+          await refreshAll();
+        } catch (err) {
+          el.syncResultBox.className = "result-box error";
+          el.syncResultBox.textContent = "Lỗi gọi /api/v1/sync/all: " + err.message;
+        } finally {
+          el.syncAllBtn.disabled = false;
+          el.syncAllBtn.textContent = "Đồng bộ toàn bộ (Sync All)";
+        }
+      }
+
+      async function handleSyncSingle(studentId) {
+        try {
+          const { ok, status, data } = await fetchJson("/api/v1/sync/students/" + encodeURIComponent(studentId), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ triggered_by: "dashboard" }),
+          });
+          if (!ok) {
+            const errCode = (data && data.error_code) || "HTTP_" + status;
+            const errMsg = (data && (data.error_message || data.message)) || "Đồng bộ sinh viên thất bại.";
+            showBanner("error", "Đồng bộ <strong>" + escapeHtml(studentId) + "</strong> thất bại (HTTP " + status + " · " + escapeHtml(errCode) + "): " + escapeHtml(errMsg));
+          } else {
+            const first = (data && data.results && data.results[0]) || {};
+            showBanner(
+              "success",
+              "Đồng bộ đơn lẻ <strong>" + escapeHtml(studentId) + "</strong>: action=<strong>" +
+              escapeHtml(first.action || "OK") + "</strong>, status=<strong>" + escapeHtml(first.status || "SUCCESS") + "</strong>."
+            );
+          }
+          await refreshAll();
+        } catch (err) {
+          showBanner("error", "Lỗi gọi đồng bộ đơn lẻ: " + escapeHtml(err.message));
+        }
+      }
+
+      async function handleCustomPayload(event) {
+        event.preventDefault();
+        el.sendCustomBtn.disabled = true;
+        el.sendCustomBtn.textContent = "Đang gửi...";
+        try {
+          const payload = {
+            student_id: el.customStudentId.value.trim(),
+            full_name: el.customFullName.value.trim(),
+            email: el.customEmail.value.trim(),
+            class_code: el.customClassCode.value.trim(),
+            status: "ACTIVE",
+            triggered_by: "dashboard",
+          };
+          const { ok, status, data } = await fetchJson("/api/v1/sync/custom", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          if (!ok && data && data.status === "REJECTED") {
+            el.customResultBox.className = "result-box error";
+            el.customResultBox.innerHTML =
+              "<strong>HTTP " + status + " · " + escapeHtml(data.status) + " (" + escapeHtml(data.error_code) + ")</strong><br>" +
+              escapeHtml(data.error_message) + "<br>" +
+              "Bảo toàn đích: <code>lms_modified = " + String(data.lms_modified) + "</code>";
+            showBanner("warning", "Đã chặn thành công payload bẩn cho <strong>" + escapeHtml(data.student_id) + "</strong> (HTTP " + status + " REJECTED, LMS nguyên vẹn).");
+          } else if (ok && data) {
+            el.customResultBox.className = "result-box success";
+            el.customResultBox.innerHTML =
+              "<strong>HTTP " + status + " · " + escapeHtml(data.status) + "</strong><br>" +
+              "Action: <code>" + escapeHtml(data.action) + "</code> · lms_modified: <code>" + String(data.lms_modified) + "</code>";
+            showBanner("success", "Payload tùy chỉnh hợp lệ và đã xử lý cho <strong>" + escapeHtml(data.student_id) + "</strong>.");
+          } else {
+            el.customResultBox.className = "result-box error";
+            el.customResultBox.innerHTML =
+              "<strong>HTTP " + status + ":</strong> " + escapeHtml((data && data.error_message) || "Lỗi không xác định");
+          }
+          await refreshAll();
+        } catch (err) {
+          el.customResultBox.className = "result-box error";
+          el.customResultBox.textContent = "Lỗi gọi /api/v1/sync/custom: " + err.message;
+        } finally {
+          el.sendCustomBtn.disabled = false;
+          el.sendCustomBtn.textContent = "Gửi Payload Lỗi (422)";
+        }
+      }
+
+      // Wire events
+      el.academicUrlInput.value = state.academicUrl;
+      el.linkAcademicDocs.href = state.academicUrl + "/docs";
+      populateStudentSelect([]);
+      suggestEmailForSelected();
+
+      el.saveAcademicUrlBtn.addEventListener("click", saveAcademicUrl);
+      el.refreshAllBtn.addEventListener("click", refreshAll);
+      el.reloadCompareBtn.addEventListener("click", refreshAll);
+      el.globalBannerClose.addEventListener("click", hideBanner);
+
+      el.emailStudentSelect.addEventListener("change", suggestEmailForSelected);
+      el.suggestEmailBtn.addEventListener("click", suggestEmailForSelected);
+      el.emailForm.addEventListener("submit", handleEmailUpdate);
+
+      el.syncAllBtn.addEventListener("click", handleSyncAll);
+      el.customForm.addEventListener("submit", handleCustomPayload);
+      el.resetInvalidBtn.addEventListener("click", function () {
+        el.customStudentId.value = "SV003";
+        el.customClassCode.value = "B24DCCC003";
+        el.customFullName.value = "Nguyễn Sinh Viên 3";
+        el.customEmail.value = "email-khong-hop-le";
+      });
+
+      el.compareSearch.addEventListener("input", renderCompareRows);
+      el.compareStateFilter.addEventListener("change", renderCompareRows);
+      el.compareTbody.addEventListener("click", function (event) {
+        const pickBtn = event.target.closest("[data-pick-student]");
+        if (pickBtn) {
+          const sid = pickBtn.getAttribute("data-pick-student");
+          el.emailStudentSelect.value = sid;
+          suggestEmailForSelected();
+          el.emailNewInput.focus();
+          el.emailForm.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        const syncBtn = event.target.closest("[data-sync-student]");
+        if (syncBtn) {
+          const sid = syncBtn.getAttribute("data-sync-student");
+          syncBtn.disabled = true;
+          handleSyncSingle(sid).finally(function () {
+            syncBtn.disabled = false;
+          });
+        }
+      });
+
+      el.logStudentFilter.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          loadLogs();
+        }
+      });
+      el.logStatusFilter.addEventListener("change", loadLogs);
+      el.logLimitSelect.addEventListener("change", loadLogs);
+      el.refreshLogsBtn.addEventListener("click", loadLogs);
+
+      refreshAll();
+    })();
+  </script>
+</body>
+</html>
