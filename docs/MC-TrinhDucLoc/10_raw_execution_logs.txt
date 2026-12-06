@@ -1,0 +1,1439 @@
+================================================================================
+BTL NHAP MON TICH HOP HE THONG - CHU DE 01 (ACADEMIC <-> LMS SYNC)
+MINH CHUNG THUC NGHIEM TREN MYSQL 8.4.9 NATIVE - THANH VIEN: TRINH DUC LOC (TV3)
+Thoi gian thu thap: 2026-12-06 | Cong dich vu: Academic :8101, LMS :8102, Sync :8103
+(Luu y: Windows Hyper-V/WSL reserve dai cong 7928-8027 nen dung 8101-8103 qua .env)
+================================================================================
+
+[1] MYSQL 8.4.9 VERSION & TRUE SILO ISOLATION
++---------------+
+| mysql_version |
++---------------+
+| 8.4.9         |
++---------------+
+
++-------------+
+| Database    |
++-------------+
+| academic_db |
+| lms_db      |
+| sync_db     |
++-------------+
+
+Grants for academic_user@127.0.0.1
+GRANT USAGE ON *.* TO `academic_user`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, REFERENCES, INDEX, ALTER ON `academic_db`.* TO `academic_user`@`127.0.0.1`
+Grants for lms_user@127.0.0.1
+GRANT USAGE ON *.* TO `lms_user`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, REFERENCES, INDEX, ALTER ON `lms_db`.* TO `lms_user`@`127.0.0.1`
+Grants for sync_user@127.0.0.1
+GRANT USAGE ON *.* TO `sync_user`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, REFERENCES, INDEX, ALTER ON `sync_db`.* TO `sync_user`@`127.0.0.1`
+
+> Thu truy cap cheo: mysql -u academic_user -p<REDACTED> -e "SELECT * FROM lms_db.lms_students LIMIT 1;"
+ERROR 1142 (42000) at line 1: SELECT command denied to user 'academic_user'@'localhost' for table 'lms_students'
+
+> Khoi tao du lieu mau: python scripts/seed_data.py --mode clean
+[seed_data] mode=clean | academic_db=12 students | lms_db=12 students | drifted=[]
+
+[2] KET QUA API 5 KICH BAN THUC NGHIEM (HTTP + LATENCY)
+{
+  "health_initial": {
+    "status_code": 200,
+    "elapsed_ms": 1398.11,
+    "body": {
+      "service": "sync-service",
+      "status": "UP",
+      "database": "sync_db",
+      "dependencies": {
+        "academic": "UP",
+        "lms": "UP"
+      }
+    }
+  },
+  "compare_initial": {
+    "status_code": 200,
+    "elapsed_ms": 1086.19,
+    "body": {
+      "compared_at": "2026-12-06T13:28:16.402400Z",
+      "summary": {
+        "total_academic": 12,
+        "total_lms": 12,
+        "synced": 12,
+        "out_of_sync": 0,
+        "missing_in_lms": 0
+      },
+      "items": [
+        {
+          "student_id": "SV001",
+          "full_name": "Nguyễn Sinh Viên 1",
+          "academic_email": "sv1@gmail.com",
+          "lms_email": "sv1@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV002",
+          "full_name": "Nguyễn Sinh Viên 2",
+          "academic_email": "sv2@gmail.com",
+          "lms_email": "sv2@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV003",
+          "full_name": "Nguyễn Sinh Viên 3",
+          "academic_email": "sv3@gmail.com",
+          "lms_email": "sv3@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV004",
+          "full_name": "Nguyễn Sinh Viên 4",
+          "academic_email": "sv4@gmail.com",
+          "lms_email": "sv4@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV005",
+          "full_name": "Nguyễn Sinh Viên 5",
+          "academic_email": "sv5@gmail.com",
+          "lms_email": "sv5@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV006",
+          "full_name": "Nguyễn Sinh Viên 6",
+          "academic_email": "sv6@gmail.com",
+          "lms_email": "sv6@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV007",
+          "full_name": "Nguyễn Sinh Viên 7",
+          "academic_email": "sv7@gmail.com",
+          "lms_email": "sv7@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV008",
+          "full_name": "Nguyễn Sinh Viên 8",
+          "academic_email": "sv8@gmail.com",
+          "lms_email": "sv8@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV009",
+          "full_name": "Nguyễn Sinh Viên 9",
+          "academic_email": "sv9@gmail.com",
+          "lms_email": "sv9@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV010",
+          "full_name": "Nguyễn Sinh Viên 10",
+          "academic_email": "sv10@gmail.com",
+          "lms_email": "sv10@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV011",
+          "full_name": "Nguyễn Sinh Viên 11",
+          "academic_email": "sv11@gmail.com",
+          "lms_email": "sv11@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV012",
+          "full_name": "Nguyễn Sinh Viên 12",
+          "academic_email": "sv12@gmail.com",
+          "lms_email": "sv12@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        }
+      ]
+    }
+  },
+  "s1_update_sv001": {
+    "status_code": 200,
+    "elapsed_ms": 385.41,
+    "body": {
+      "message": "Student email updated in Academic (Authoritative Source)",
+      "previous_email": "sv1@gmail.com",
+      "student": {
+        "student_id": "SV001",
+        "full_name": "Nguyễn Sinh Viên 1",
+        "email": "sv1.new@gmail.com",
+        "class_code": "B24DCCC001",
+        "status": "ACTIVE",
+        "created_at": "2026-12-06T13:25:46Z",
+        "updated_at": "2026-12-06T13:28:17Z"
+      }
+    }
+  },
+  "s1_compare": {
+    "status_code": 200,
+    "elapsed_ms": 958.11,
+    "body": {
+      "compared_at": "2026-12-06T13:28:17.747984Z",
+      "summary": {
+        "total_academic": 12,
+        "total_lms": 12,
+        "synced": 11,
+        "out_of_sync": 1,
+        "missing_in_lms": 0
+      },
+      "items": [
+        {
+          "student_id": "SV001",
+          "full_name": "Nguyễn Sinh Viên 1",
+          "academic_email": "sv1.new@gmail.com",
+          "lms_email": "sv1@gmail.com",
+          "sync_state": "OUT_OF_SYNC",
+          "mismatched_fields": [
+            "email"
+          ]
+        },
+        {
+          "student_id": "SV002",
+          "full_name": "Nguyễn Sinh Viên 2",
+          "academic_email": "sv2@gmail.com",
+          "lms_email": "sv2@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV003",
+          "full_name": "Nguyễn Sinh Viên 3",
+          "academic_email": "sv3@gmail.com",
+          "lms_email": "sv3@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV004",
+          "full_name": "Nguyễn Sinh Viên 4",
+          "academic_email": "sv4@gmail.com",
+          "lms_email": "sv4@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV005",
+          "full_name": "Nguyễn Sinh Viên 5",
+          "academic_email": "sv5@gmail.com",
+          "lms_email": "sv5@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV006",
+          "full_name": "Nguyễn Sinh Viên 6",
+          "academic_email": "sv6@gmail.com",
+          "lms_email": "sv6@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV007",
+          "full_name": "Nguyễn Sinh Viên 7",
+          "academic_email": "sv7@gmail.com",
+          "lms_email": "sv7@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV008",
+          "full_name": "Nguyễn Sinh Viên 8",
+          "academic_email": "sv8@gmail.com",
+          "lms_email": "sv8@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV009",
+          "full_name": "Nguyễn Sinh Viên 9",
+          "academic_email": "sv9@gmail.com",
+          "lms_email": "sv9@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV010",
+          "full_name": "Nguyễn Sinh Viên 10",
+          "academic_email": "sv10@gmail.com",
+          "lms_email": "sv10@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV011",
+          "full_name": "Nguyễn Sinh Viên 11",
+          "academic_email": "sv11@gmail.com",
+          "lms_email": "sv11@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV012",
+          "full_name": "Nguyễn Sinh Viên 12",
+          "academic_email": "sv12@gmail.com",
+          "lms_email": "sv12@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        }
+      ]
+    }
+  },
+  "s2_sync_all": {
+    "status_code": 200,
+    "elapsed_ms": 1056.8,
+    "body": {
+      "run_id": "0d99effb-13e5-4957-bf74-20ae8a0b239f",
+      "sync_mode": "FULL",
+      "started_at": "2026-12-06T13:28:20Z",
+      "finished_at": "2026-12-06T13:28:20Z",
+      "summary": {
+        "total_records": 12,
+        "success_count": 1,
+        "unchanged_count": 11,
+        "rejected_count": 0,
+        "failed_count": 0
+      },
+      "results": [
+        {
+          "student_id": "SV001",
+          "action": "UPDATE",
+          "old_email": "sv1@gmail.com",
+          "new_email": "sv1.new@gmail.com",
+          "status": "SUCCESS",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "student_id": "SV002",
+          "action": "NOOP",
+          "old_email": "sv2@gmail.com",
+          "new_email": "sv2@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "student_id": "SV003",
+          "action": "NOOP",
+          "old_email": "sv3@gmail.com",
+          "new_email": "sv3@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "student_id": "SV004",
+          "action": "NOOP",
+          "old_email": "sv4@gmail.com",
+          "new_email": "sv4@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "student_id": "SV005",
+          "action": "NOOP",
+          "old_email": "sv5@gmail.com",
+          "new_email": "sv5@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "student_id": "SV006",
+          "action": "NOOP",
+          "old_email": "sv6@gmail.com",
+          "new_email": "sv6@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "student_id": "SV007",
+          "action": "NOOP",
+          "old_email": "sv7@gmail.com",
+          "new_email": "sv7@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "student_id": "SV008",
+          "action": "NOOP",
+          "old_email": "sv8@gmail.com",
+          "new_email": "sv8@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "student_id": "SV009",
+          "action": "NOOP",
+          "old_email": "sv9@gmail.com",
+          "new_email": "sv9@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "student_id": "SV010",
+          "action": "NOOP",
+          "old_email": "sv10@gmail.com",
+          "new_email": "sv10@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "student_id": "SV011",
+          "action": "NOOP",
+          "old_email": "sv11@gmail.com",
+          "new_email": "sv11@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "student_id": "SV012",
+          "action": "NOOP",
+          "old_email": "sv12@gmail.com",
+          "new_email": "sv12@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        }
+      ],
+      "error_code": null,
+      "error_message": null
+    }
+  },
+  "s2_compare": {
+    "status_code": 200,
+    "elapsed_ms": 902.18,
+    "body": {
+      "compared_at": "2026-12-06T13:28:21.349780Z",
+      "summary": {
+        "total_academic": 12,
+        "total_lms": 12,
+        "synced": 12,
+        "out_of_sync": 0,
+        "missing_in_lms": 0
+      },
+      "items": [
+        {
+          "student_id": "SV001",
+          "full_name": "Nguyễn Sinh Viên 1",
+          "academic_email": "sv1.new@gmail.com",
+          "lms_email": "sv1.new@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV002",
+          "full_name": "Nguyễn Sinh Viên 2",
+          "academic_email": "sv2@gmail.com",
+          "lms_email": "sv2@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV003",
+          "full_name": "Nguyễn Sinh Viên 3",
+          "academic_email": "sv3@gmail.com",
+          "lms_email": "sv3@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV004",
+          "full_name": "Nguyễn Sinh Viên 4",
+          "academic_email": "sv4@gmail.com",
+          "lms_email": "sv4@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV005",
+          "full_name": "Nguyễn Sinh Viên 5",
+          "academic_email": "sv5@gmail.com",
+          "lms_email": "sv5@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV006",
+          "full_name": "Nguyễn Sinh Viên 6",
+          "academic_email": "sv6@gmail.com",
+          "lms_email": "sv6@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV007",
+          "full_name": "Nguyễn Sinh Viên 7",
+          "academic_email": "sv7@gmail.com",
+          "lms_email": "sv7@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV008",
+          "full_name": "Nguyễn Sinh Viên 8",
+          "academic_email": "sv8@gmail.com",
+          "lms_email": "sv8@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV009",
+          "full_name": "Nguyễn Sinh Viên 9",
+          "academic_email": "sv9@gmail.com",
+          "lms_email": "sv9@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV010",
+          "full_name": "Nguyễn Sinh Viên 10",
+          "academic_email": "sv10@gmail.com",
+          "lms_email": "sv10@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV011",
+          "full_name": "Nguyễn Sinh Viên 11",
+          "academic_email": "sv11@gmail.com",
+          "lms_email": "sv11@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV012",
+          "full_name": "Nguyễn Sinh Viên 12",
+          "academic_email": "sv12@gmail.com",
+          "lms_email": "sv12@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        }
+      ]
+    }
+  },
+  "s2_logs_sv001": {
+    "status_code": 200,
+    "elapsed_ms": 293.0,
+    "body": {
+      "total": 1,
+      "items": [
+        {
+          "id": 1,
+          "run_id": "0d99effb-13e5-4957-bf74-20ae8a0b239f",
+          "timestamp": "2026-12-06T13:28:20Z",
+          "student_id": "SV001",
+          "action": "UPDATE",
+          "old_email": "sv1@gmail.com",
+          "new_email": "sv1.new@gmail.com",
+          "status": "SUCCESS",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    }
+  },
+  "s3_sync_all_repeat": {
+    "status_code": 200,
+    "elapsed_ms": 967.62,
+    "body": {
+      "run_id": "d1fc2700-ad1a-403f-9320-723be2f69b1b",
+      "sync_mode": "FULL",
+      "started_at": "2026-12-06T13:28:24Z",
+      "finished_at": "2026-12-06T13:28:24Z",
+      "summary": {
+        "total_records": 12,
+        "success_count": 0,
+        "unchanged_count": 12,
+        "rejected_count": 0,
+        "failed_count": 0
+      },
+      "results": [
+        {
+          "student_id": "SV001",
+          "action": "NOOP",
+          "old_email": "sv1.new@gmail.com",
+          "new_email": "sv1.new@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "student_id": "SV002",
+          "action": "NOOP",
+          "old_email": "sv2@gmail.com",
+          "new_email": "sv2@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "student_id": "SV003",
+          "action": "NOOP",
+          "old_email": "sv3@gmail.com",
+          "new_email": "sv3@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "student_id": "SV004",
+          "action": "NOOP",
+          "old_email": "sv4@gmail.com",
+          "new_email": "sv4@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "student_id": "SV005",
+          "action": "NOOP",
+          "old_email": "sv5@gmail.com",
+          "new_email": "sv5@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "student_id": "SV006",
+          "action": "NOOP",
+          "old_email": "sv6@gmail.com",
+          "new_email": "sv6@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "student_id": "SV007",
+          "action": "NOOP",
+          "old_email": "sv7@gmail.com",
+          "new_email": "sv7@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "student_id": "SV008",
+          "action": "NOOP",
+          "old_email": "sv8@gmail.com",
+          "new_email": "sv8@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "student_id": "SV009",
+          "action": "NOOP",
+          "old_email": "sv9@gmail.com",
+          "new_email": "sv9@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "student_id": "SV010",
+          "action": "NOOP",
+          "old_email": "sv10@gmail.com",
+          "new_email": "sv10@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "student_id": "SV011",
+          "action": "NOOP",
+          "old_email": "sv11@gmail.com",
+          "new_email": "sv11@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "student_id": "SV012",
+          "action": "NOOP",
+          "old_email": "sv12@gmail.com",
+          "new_email": "sv12@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        }
+      ],
+      "error_code": null,
+      "error_message": null
+    }
+  },
+  "s3_lms_count": 12,
+  "s4_update_sv002": {
+    "status_code": 200,
+    "elapsed_ms": 325.19,
+    "body": {
+      "message": "Student email updated in Academic (Authoritative Source)",
+      "previous_email": "sv2@gmail.com",
+      "student": {
+        "student_id": "SV002",
+        "full_name": "Nguyễn Sinh Viên 2",
+        "email": "sv2.new@gmail.com",
+        "class_code": "B24DCCC002",
+        "status": "ACTIVE",
+        "created_at": "2026-12-06T13:25:46Z",
+        "updated_at": "2026-12-06T13:28:27Z"
+      }
+    }
+  },
+  "s4a_sync_lms_down": {
+    "status_code": 503,
+    "elapsed_ms": 1846.97,
+    "body": {
+      "run_id": "507bcb58-e626-42dd-92fd-196490a4b488",
+      "sync_mode": "SINGLE",
+      "started_at": "2026-12-06T13:28:41Z",
+      "finished_at": "2026-12-06T13:28:42Z",
+      "summary": {
+        "total_records": 1,
+        "success_count": 0,
+        "unchanged_count": 0,
+        "rejected_count": 0,
+        "failed_count": 1
+      },
+      "results": [
+        {
+          "student_id": "SV002",
+          "action": "ERROR",
+          "old_email": null,
+          "new_email": "sv2.new@gmail.com",
+          "status": "FAILED",
+          "error_code": "TARGET_UNAVAILABLE",
+          "error_message": "Cannot reach LMS service at http://127.0.0.1:8102: [WinError 10061] No connection could be made because the target machine actively refused it"
+        }
+      ],
+      "error_code": "TARGET_UNAVAILABLE",
+      "error_message": "Cannot reach LMS service at http://127.0.0.1:8102: [WinError 10061] No connection could be made because the target machine actively refused it"
+    }
+  },
+  "s4a_health": {
+    "status_code": 200,
+    "body": {
+      "service": "sync-service",
+      "status": "UP",
+      "database": "sync_db",
+      "dependencies": {
+        "academic": "UP",
+        "lms": "DOWN"
+      }
+    }
+  },
+  "s4a_failed_logs": {
+    "total": 1,
+    "items": [
+      {
+        "id": 25,
+        "run_id": "507bcb58-e626-42dd-92fd-196490a4b488",
+        "timestamp": "2026-12-06T13:28:42Z",
+        "student_id": "SV002",
+        "action": "ERROR",
+        "old_email": null,
+        "new_email": "sv2.new@gmail.com",
+        "status": "FAILED",
+        "error_code": "TARGET_UNAVAILABLE",
+        "error_message": "Cannot reach LMS service at http://127.0.0.1:8102: [WinError 10061] No connection could be made because the target machine actively refused it"
+      }
+    ]
+  },
+  "s4b_recovery_sv002": {
+    "status_code": 200,
+    "elapsed_ms": 883.72,
+    "body": {
+      "run_id": "fa83a818-f3d2-4417-8bde-95a49435afd5",
+      "sync_mode": "SINGLE",
+      "started_at": "2026-12-06T13:29:06Z",
+      "finished_at": "2026-12-06T13:29:06Z",
+      "summary": {
+        "total_records": 1,
+        "success_count": 1,
+        "unchanged_count": 0,
+        "rejected_count": 0,
+        "failed_count": 0
+      },
+      "results": [
+        {
+          "student_id": "SV002",
+          "action": "UPDATE",
+          "old_email": "sv2@gmail.com",
+          "new_email": "sv2.new@gmail.com",
+          "status": "SUCCESS",
+          "error_code": null,
+          "error_message": null
+        }
+      ],
+      "error_code": null,
+      "error_message": null
+    }
+  },
+  "s4b_compare": {
+    "status_code": 200,
+    "elapsed_ms": 861.08,
+    "body": {
+      "compared_at": "2026-12-06T13:29:06.924422Z",
+      "summary": {
+        "total_academic": 12,
+        "total_lms": 12,
+        "synced": 12,
+        "out_of_sync": 0,
+        "missing_in_lms": 0
+      },
+      "items": [
+        {
+          "student_id": "SV001",
+          "full_name": "Nguyễn Sinh Viên 1",
+          "academic_email": "sv1.new@gmail.com",
+          "lms_email": "sv1.new@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV002",
+          "full_name": "Nguyễn Sinh Viên 2",
+          "academic_email": "sv2.new@gmail.com",
+          "lms_email": "sv2.new@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV003",
+          "full_name": "Nguyễn Sinh Viên 3",
+          "academic_email": "sv3@gmail.com",
+          "lms_email": "sv3@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV004",
+          "full_name": "Nguyễn Sinh Viên 4",
+          "academic_email": "sv4@gmail.com",
+          "lms_email": "sv4@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV005",
+          "full_name": "Nguyễn Sinh Viên 5",
+          "academic_email": "sv5@gmail.com",
+          "lms_email": "sv5@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV006",
+          "full_name": "Nguyễn Sinh Viên 6",
+          "academic_email": "sv6@gmail.com",
+          "lms_email": "sv6@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV007",
+          "full_name": "Nguyễn Sinh Viên 7",
+          "academic_email": "sv7@gmail.com",
+          "lms_email": "sv7@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV008",
+          "full_name": "Nguyễn Sinh Viên 8",
+          "academic_email": "sv8@gmail.com",
+          "lms_email": "sv8@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV009",
+          "full_name": "Nguyễn Sinh Viên 9",
+          "academic_email": "sv9@gmail.com",
+          "lms_email": "sv9@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV010",
+          "full_name": "Nguyễn Sinh Viên 10",
+          "academic_email": "sv10@gmail.com",
+          "lms_email": "sv10@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV011",
+          "full_name": "Nguyễn Sinh Viên 11",
+          "academic_email": "sv11@gmail.com",
+          "lms_email": "sv11@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        },
+        {
+          "student_id": "SV012",
+          "full_name": "Nguyễn Sinh Viên 12",
+          "academic_email": "sv12@gmail.com",
+          "lms_email": "sv12@gmail.com",
+          "sync_state": "SYNCED",
+          "mismatched_fields": []
+        }
+      ]
+    }
+  },
+  "s5_academic_invalid_422": {
+    "status_code": 422,
+    "elapsed_ms": 320.2,
+    "body": {
+      "detail": [
+        {
+          "type": "value_error",
+          "loc": [
+            "body",
+            "email"
+          ],
+          "msg": "Value error, Invalid email format: 'email-sai-dinh-dang'",
+          "input": "email-sai-dinh-dang",
+          "ctx": {
+            "error": {}
+          }
+        }
+      ]
+    }
+  },
+  "s5_custom_invalid_422": {
+    "status_code": 422,
+    "elapsed_ms": 604.06,
+    "body": {
+      "run_id": "2c35bfe0-6bbb-4b7e-ba68-744736fa88a3",
+      "student_id": "SV003",
+      "status": "REJECTED",
+      "action": "VALIDATE",
+      "old_email": null,
+      "new_email": "email-khong-hop-le",
+      "error_code": "INVALID_DATA",
+      "error_message": "Invalid email format: 'email-khong-hop-le'",
+      "lms_modified": false
+    }
+  },
+  "s5_lms_sv003_intact": {
+    "status_code": 200,
+    "elapsed_ms": 286.82,
+    "body": {
+      "student_id": "SV003",
+      "full_name": "Nguyễn Sinh Viên 3",
+      "email": "sv3@gmail.com",
+      "class_code": "B24DCCC003",
+      "status": "ACTIVE",
+      "source_updated_at": "2026-12-06T13:25:46Z",
+      "synced_at": "2026-12-06T13:25:46Z"
+    }
+  },
+  "s5_rejected_logs": {
+    "status_code": 200,
+    "elapsed_ms": 336.89,
+    "body": {
+      "total": 1,
+      "items": [
+        {
+          "id": 27,
+          "run_id": "2c35bfe0-6bbb-4b7e-ba68-744736fa88a3",
+          "timestamp": "2026-12-06T13:29:10Z",
+          "student_id": "SV003",
+          "action": "VALIDATE",
+          "old_email": null,
+          "new_email": "email-khong-hop-le",
+          "status": "REJECTED",
+          "error_code": "INVALID_DATA",
+          "error_message": "Invalid email format: 'email-khong-hop-le'"
+        }
+      ]
+    }
+  },
+  "s_all_logs": {
+    "status_code": 200,
+    "elapsed_ms": 323.42,
+    "body": {
+      "total": 27,
+      "items": [
+        {
+          "id": 27,
+          "run_id": "2c35bfe0-6bbb-4b7e-ba68-744736fa88a3",
+          "timestamp": "2026-12-06T13:29:10Z",
+          "student_id": "SV003",
+          "action": "VALIDATE",
+          "old_email": null,
+          "new_email": "email-khong-hop-le",
+          "status": "REJECTED",
+          "error_code": "INVALID_DATA",
+          "error_message": "Invalid email format: 'email-khong-hop-le'"
+        },
+        {
+          "id": 26,
+          "run_id": "fa83a818-f3d2-4417-8bde-95a49435afd5",
+          "timestamp": "2026-12-06T13:29:06Z",
+          "student_id": "SV002",
+          "action": "UPDATE",
+          "old_email": "sv2@gmail.com",
+          "new_email": "sv2.new@gmail.com",
+          "status": "SUCCESS",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 25,
+          "run_id": "507bcb58-e626-42dd-92fd-196490a4b488",
+          "timestamp": "2026-12-06T13:28:42Z",
+          "student_id": "SV002",
+          "action": "ERROR",
+          "old_email": null,
+          "new_email": "sv2.new@gmail.com",
+          "status": "FAILED",
+          "error_code": "TARGET_UNAVAILABLE",
+          "error_message": "Cannot reach LMS service at http://127.0.0.1:8102: [WinError 10061] No connection could be made because the target machine actively refused it"
+        },
+        {
+          "id": 24,
+          "run_id": "d1fc2700-ad1a-403f-9320-723be2f69b1b",
+          "timestamp": "2026-12-06T13:28:24Z",
+          "student_id": "SV012",
+          "action": "NOOP",
+          "old_email": "sv12@gmail.com",
+          "new_email": "sv12@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 23,
+          "run_id": "d1fc2700-ad1a-403f-9320-723be2f69b1b",
+          "timestamp": "2026-12-06T13:28:24Z",
+          "student_id": "SV011",
+          "action": "NOOP",
+          "old_email": "sv11@gmail.com",
+          "new_email": "sv11@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 22,
+          "run_id": "d1fc2700-ad1a-403f-9320-723be2f69b1b",
+          "timestamp": "2026-12-06T13:28:24Z",
+          "student_id": "SV010",
+          "action": "NOOP",
+          "old_email": "sv10@gmail.com",
+          "new_email": "sv10@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 21,
+          "run_id": "d1fc2700-ad1a-403f-9320-723be2f69b1b",
+          "timestamp": "2026-12-06T13:28:24Z",
+          "student_id": "SV009",
+          "action": "NOOP",
+          "old_email": "sv9@gmail.com",
+          "new_email": "sv9@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 20,
+          "run_id": "d1fc2700-ad1a-403f-9320-723be2f69b1b",
+          "timestamp": "2026-12-06T13:28:24Z",
+          "student_id": "SV008",
+          "action": "NOOP",
+          "old_email": "sv8@gmail.com",
+          "new_email": "sv8@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 19,
+          "run_id": "d1fc2700-ad1a-403f-9320-723be2f69b1b",
+          "timestamp": "2026-12-06T13:28:24Z",
+          "student_id": "SV007",
+          "action": "NOOP",
+          "old_email": "sv7@gmail.com",
+          "new_email": "sv7@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 18,
+          "run_id": "d1fc2700-ad1a-403f-9320-723be2f69b1b",
+          "timestamp": "2026-12-06T13:28:24Z",
+          "student_id": "SV006",
+          "action": "NOOP",
+          "old_email": "sv6@gmail.com",
+          "new_email": "sv6@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 17,
+          "run_id": "d1fc2700-ad1a-403f-9320-723be2f69b1b",
+          "timestamp": "2026-12-06T13:28:24Z",
+          "student_id": "SV005",
+          "action": "NOOP",
+          "old_email": "sv5@gmail.com",
+          "new_email": "sv5@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 16,
+          "run_id": "d1fc2700-ad1a-403f-9320-723be2f69b1b",
+          "timestamp": "2026-12-06T13:28:24Z",
+          "student_id": "SV004",
+          "action": "NOOP",
+          "old_email": "sv4@gmail.com",
+          "new_email": "sv4@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 15,
+          "run_id": "d1fc2700-ad1a-403f-9320-723be2f69b1b",
+          "timestamp": "2026-12-06T13:28:24Z",
+          "student_id": "SV003",
+          "action": "NOOP",
+          "old_email": "sv3@gmail.com",
+          "new_email": "sv3@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 14,
+          "run_id": "d1fc2700-ad1a-403f-9320-723be2f69b1b",
+          "timestamp": "2026-12-06T13:28:24Z",
+          "student_id": "SV002",
+          "action": "NOOP",
+          "old_email": "sv2@gmail.com",
+          "new_email": "sv2@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 13,
+          "run_id": "d1fc2700-ad1a-403f-9320-723be2f69b1b",
+          "timestamp": "2026-12-06T13:28:24Z",
+          "student_id": "SV001",
+          "action": "NOOP",
+          "old_email": "sv1.new@gmail.com",
+          "new_email": "sv1.new@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 12,
+          "run_id": "0d99effb-13e5-4957-bf74-20ae8a0b239f",
+          "timestamp": "2026-12-06T13:28:20Z",
+          "student_id": "SV012",
+          "action": "NOOP",
+          "old_email": "sv12@gmail.com",
+          "new_email": "sv12@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 11,
+          "run_id": "0d99effb-13e5-4957-bf74-20ae8a0b239f",
+          "timestamp": "2026-12-06T13:28:20Z",
+          "student_id": "SV011",
+          "action": "NOOP",
+          "old_email": "sv11@gmail.com",
+          "new_email": "sv11@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 10,
+          "run_id": "0d99effb-13e5-4957-bf74-20ae8a0b239f",
+          "timestamp": "2026-12-06T13:28:20Z",
+          "student_id": "SV010",
+          "action": "NOOP",
+          "old_email": "sv10@gmail.com",
+          "new_email": "sv10@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 9,
+          "run_id": "0d99effb-13e5-4957-bf74-20ae8a0b239f",
+          "timestamp": "2026-12-06T13:28:20Z",
+          "student_id": "SV009",
+          "action": "NOOP",
+          "old_email": "sv9@gmail.com",
+          "new_email": "sv9@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 8,
+          "run_id": "0d99effb-13e5-4957-bf74-20ae8a0b239f",
+          "timestamp": "2026-12-06T13:28:20Z",
+          "student_id": "SV008",
+          "action": "NOOP",
+          "old_email": "sv8@gmail.com",
+          "new_email": "sv8@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 7,
+          "run_id": "0d99effb-13e5-4957-bf74-20ae8a0b239f",
+          "timestamp": "2026-12-06T13:28:20Z",
+          "student_id": "SV007",
+          "action": "NOOP",
+          "old_email": "sv7@gmail.com",
+          "new_email": "sv7@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 6,
+          "run_id": "0d99effb-13e5-4957-bf74-20ae8a0b239f",
+          "timestamp": "2026-12-06T13:28:20Z",
+          "student_id": "SV006",
+          "action": "NOOP",
+          "old_email": "sv6@gmail.com",
+          "new_email": "sv6@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 5,
+          "run_id": "0d99effb-13e5-4957-bf74-20ae8a0b239f",
+          "timestamp": "2026-12-06T13:28:20Z",
+          "student_id": "SV005",
+          "action": "NOOP",
+          "old_email": "sv5@gmail.com",
+          "new_email": "sv5@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 4,
+          "run_id": "0d99effb-13e5-4957-bf74-20ae8a0b239f",
+          "timestamp": "2026-12-06T13:28:20Z",
+          "student_id": "SV004",
+          "action": "NOOP",
+          "old_email": "sv4@gmail.com",
+          "new_email": "sv4@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 3,
+          "run_id": "0d99effb-13e5-4957-bf74-20ae8a0b239f",
+          "timestamp": "2026-12-06T13:28:20Z",
+          "student_id": "SV003",
+          "action": "NOOP",
+          "old_email": "sv3@gmail.com",
+          "new_email": "sv3@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 2,
+          "run_id": "0d99effb-13e5-4957-bf74-20ae8a0b239f",
+          "timestamp": "2026-12-06T13:28:20Z",
+          "student_id": "SV002",
+          "action": "NOOP",
+          "old_email": "sv2@gmail.com",
+          "new_email": "sv2@gmail.com",
+          "status": "UNCHANGED",
+          "error_code": null,
+          "error_message": null
+        },
+        {
+          "id": 1,
+          "run_id": "0d99effb-13e5-4957-bf74-20ae8a0b239f",
+          "timestamp": "2026-12-06T13:28:20Z",
+          "student_id": "SV001",
+          "action": "UPDATE",
+          "old_email": "sv1@gmail.com",
+          "new_email": "sv1.new@gmail.com",
+          "status": "SUCCESS",
+          "error_code": null,
+          "error_message": null
+        }
+      ]
+    }
+  }
+}
+
+[3] TRANG THAI CUOI TRONG 3 CO SO DU LIEU MYSQL 8.4.9 THAT
+--- academic_db.students ---
++------------+---------------------+-------------------+------------+--------+
+| student_id | full_name           | email             | class_code | status |
++------------+---------------------+-------------------+------------+--------+
+| SV001      | Nguy?n Sinh Vi�n 1  | sv1.new@gmail.com | B24DCCC001 | ACTIVE |
+| SV002      | Nguy?n Sinh Vi�n 2  | sv2.new@gmail.com | B24DCCC002 | ACTIVE |
+| SV003      | Nguy?n Sinh Vi�n 3  | sv3@gmail.com     | B24DCCC003 | ACTIVE |
+| SV004      | Nguy?n Sinh Vi�n 4  | sv4@gmail.com     | B24DCCC004 | ACTIVE |
+| SV005      | Nguy?n Sinh Vi�n 5  | sv5@gmail.com     | B24DCCC005 | ACTIVE |
+| SV006      | Nguy?n Sinh Vi�n 6  | sv6@gmail.com     | B24DCCC006 | ACTIVE |
+| SV007      | Nguy?n Sinh Vi�n 7  | sv7@gmail.com     | B24DCCC007 | ACTIVE |
+| SV008      | Nguy?n Sinh Vi�n 8  | sv8@gmail.com     | B24DCCC008 | ACTIVE |
+| SV009      | Nguy?n Sinh Vi�n 9  | sv9@gmail.com     | B24DCCC009 | ACTIVE |
+| SV010      | Nguy?n Sinh Vi�n 10 | sv10@gmail.com    | B24DCCC010 | ACTIVE |
+| SV011      | Nguy?n Sinh Vi�n 11 | sv11@gmail.com    | B24DCCC011 | ACTIVE |
+| SV012      | Nguy?n Sinh Vi�n 12 | sv12@gmail.com    | B24DCCC012 | ACTIVE |
++------------+---------------------+-------------------+------------+--------+
+
+--- lms_db.lms_students ---
++------------+---------------------+-------------------+------------+--------+
+| student_id | full_name           | email             | class_code | status |
++------------+---------------------+-------------------+------------+--------+
+| SV001      | Nguy?n Sinh Vi�n 1  | sv1.new@gmail.com | B24DCCC001 | ACTIVE |
+| SV002      | Nguy?n Sinh Vi�n 2  | sv2.new@gmail.com | B24DCCC002 | ACTIVE |
+| SV003      | Nguy?n Sinh Vi�n 3  | sv3@gmail.com     | B24DCCC003 | ACTIVE |
+| SV004      | Nguy?n Sinh Vi�n 4  | sv4@gmail.com     | B24DCCC004 | ACTIVE |
+| SV005      | Nguy?n Sinh Vi�n 5  | sv5@gmail.com     | B24DCCC005 | ACTIVE |
+| SV006      | Nguy?n Sinh Vi�n 6  | sv6@gmail.com     | B24DCCC006 | ACTIVE |
+| SV007      | Nguy?n Sinh Vi�n 7  | sv7@gmail.com     | B24DCCC007 | ACTIVE |
+| SV008      | Nguy?n Sinh Vi�n 8  | sv8@gmail.com     | B24DCCC008 | ACTIVE |
+| SV009      | Nguy?n Sinh Vi�n 9  | sv9@gmail.com     | B24DCCC009 | ACTIVE |
+| SV010      | Nguy?n Sinh Vi�n 10 | sv10@gmail.com    | B24DCCC010 | ACTIVE |
+| SV011      | Nguy?n Sinh Vi�n 11 | sv11@gmail.com    | B24DCCC011 | ACTIVE |
+| SV012      | Nguy?n Sinh Vi�n 12 | sv12@gmail.com    | B24DCCC012 | ACTIVE |
++------------+---------------------+-------------------+------------+--------+
+
+--- sync_db.sync_runs ---
++----------+----------------+------------------+---------------+---------------+-----------------+----------------+--------------+
+| run_id   | sync_mode      | triggered_by     | total_records | success_count | unchanged_count | rejected_count | failed_count |
++----------+----------------+------------------+---------------+---------------+-----------------+----------------+--------------+
+| 0d99effb | FULL           | loc-mysql-verify |            12 |             1 |              11 |              0 |            0 |
+| d1fc2700 | FULL           | loc-mysql-verify |            12 |             0 |              12 |              0 |            0 |
+| 507bcb58 | SINGLE         | loc-mysql-verify |             1 |             0 |               0 |              0 |            1 |
+| fa83a818 | SINGLE         | loc-mysql-verify |             1 |             1 |               0 |              0 |            0 |
+| 2c35bfe0 | CUSTOM_PAYLOAD | loc-mysql-verify |             1 |             0 |               0 |              1 |            0 |
++----------+----------------+------------------+---------------+---------------+-----------------+----------------+--------------+
+
+--- sync_db.sync_logs (10 ban ghi moi nhat) ---
++----+------------+----------+----------------+--------------------+-----------+--------------------+
+| id | student_id | action   | old_email      | new_email          | status    | error_code         |
++----+------------+----------+----------------+--------------------+-----------+--------------------+
+| 27 | SV003      | VALIDATE | NULL           | email-khong-hop-le | REJECTED  | INVALID_DATA       |
+| 26 | SV002      | UPDATE   | sv2@gmail.com  | sv2.new@gmail.com  | SUCCESS   | NULL               |
+| 25 | SV002      | ERROR    | NULL           | sv2.new@gmail.com  | FAILED    | TARGET_UNAVAILABLE |
+| 24 | SV012      | NOOP     | sv12@gmail.com | sv12@gmail.com     | UNCHANGED | NULL               |
+| 23 | SV011      | NOOP     | sv11@gmail.com | sv11@gmail.com     | UNCHANGED | NULL               |
+| 22 | SV010      | NOOP     | sv10@gmail.com | sv10@gmail.com     | UNCHANGED | NULL               |
+| 21 | SV009      | NOOP     | sv9@gmail.com  | sv9@gmail.com      | UNCHANGED | NULL               |
+| 20 | SV008      | NOOP     | sv8@gmail.com  | sv8@gmail.com      | UNCHANGED | NULL               |
+| 19 | SV007      | NOOP     | sv7@gmail.com  | sv7@gmail.com      | UNCHANGED | NULL               |
+| 18 | SV006      | NOOP     | sv6@gmail.com  | sv6@gmail.com      | UNCHANGED | NULL               |
++----+------------+----------+----------------+--------------------+-----------+--------------------+
+
+[4] KET QUA BO KIEM THU TU DONG (pytest -v)
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- c:\THHT\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: c:\THHT\BTL_THHT_Nhom20
+plugins: anyio-4.16.0
+collecting ... collected 49 items
+
+tests/test_academic.py::test_health_check_empty_and_with_students PASSED [  2%]
+tests/test_academic.py::test_create_list_and_get_student_with_normalization PASSED [  4%]
+tests/test_academic.py::test_get_student_not_found_matches_contract PASSED [  6%]
+tests/test_academic.py::test_create_duplicate_student_id_and_email_returns_409 PASSED [  8%]
+tests/test_academic.py::test_create_invalid_student_returns_422[bad_payload0] PASSED [ 10%]
+tests/test_academic.py::test_create_invalid_student_returns_422[bad_payload1] PASSED [ 12%]
+tests/test_academic.py::test_create_invalid_student_returns_422[bad_payload2] PASSED [ 14%]
+tests/test_academic.py::test_create_invalid_student_returns_422[bad_payload3] PASSED [ 16%]
+tests/test_academic.py::test_create_invalid_student_returns_422[bad_payload4] PASSED [ 18%]
+tests/test_academic.py::test_create_invalid_student_returns_422[bad_payload5] PASSED [ 20%]
+tests/test_academic.py::test_create_invalid_student_returns_422[bad_payload6] PASSED [ 22%]
+tests/test_academic.py::test_create_invalid_student_returns_422[bad_payload7] PASSED [ 24%]
+tests/test_academic.py::test_create_invalid_student_returns_422[bad_payload8] PASSED [ 26%]
+tests/test_academic.py::test_create_invalid_student_returns_422[bad_payload9] PASSED [ 28%]
+tests/test_academic.py::test_create_invalid_student_returns_422[bad_payload10] PASSED [ 30%]
+tests/test_academic.py::test_update_email_success_self_noop_conflict_not_found_and_invalid PASSED [ 32%]
+tests/test_academic.py::test_update_full_profile_success_conflict_not_found_and_invalid PASSED [ 34%]
+tests/test_academic.py::test_seed_dataset_matches_academic_validation_rules PASSED [ 36%]
+tests/test_lms.py::test_health_and_empty_students PASSED                 [ 38%]
+tests/test_lms.py::test_get_student_not_found PASSED                     [ 40%]
+tests/test_lms.py::test_sync_upsert_create_update_noop_idempotent PASSED [ 42%]
+tests/test_lms.py::test_sync_rejects_path_body_mismatch_400 PASSED       [ 44%]
+tests/test_lms.py::test_sync_rejects_email_conflict_409 PASSED           [ 46%]
+tests/test_lms.py::test_sync_rejects_invalid_payload_422_and_preserves_existing_data[bad_overrides0] PASSED [ 48%]
+tests/test_lms.py::test_sync_rejects_invalid_payload_422_and_preserves_existing_data[bad_overrides1] PASSED [ 51%]
+tests/test_lms.py::test_sync_rejects_invalid_payload_422_and_preserves_existing_data[bad_overrides2] PASSED [ 53%]
+tests/test_lms.py::test_sync_rejects_invalid_payload_422_and_preserves_existing_data[bad_overrides3] PASSED [ 55%]
+tests/test_lms.py::test_sync_rejects_invalid_payload_422_and_preserves_existing_data[bad_overrides4] PASSED [ 57%]
+tests/test_lms.py::test_seed_data_clean_and_demo_drift_modes PASSED      [ 59%]
+tests/test_sync_e2e.py::test_true_silo_isolation_in_sync_config PASSED   [ 61%]
+tests/test_sync_e2e.py::test_health_reports_up_and_dependency_outages_with_200 PASSED [ 63%]
+tests/test_sync_e2e.py::test_dashboard_root_endpoint_serves_html PASSED  [ 65%]
+tests/test_sync_e2e.py::test_demo_drift_seed_and_compare_before_sync PASSED [ 67%]
+tests/test_sync_e2e.py::test_full_e2e_email_change_sync_audit_logs_and_idempotency PASSED [ 69%]
+tests/test_sync_e2e.py::test_new_student_in_academic_shows_missing_and_syncs_via_create PASSED [ 71%]
+tests/test_sync_e2e.py::test_compare_detects_non_email_field_drift PASSED [ 73%]
+tests/test_sync_e2e.py::test_compare_returns_503_when_dependency_unavailable PASSED [ 75%]
+tests/test_sync_e2e.py::test_lms_down_and_timeout_failures_log_failed_and_recover_on_restart PASSED [ 77%]
+tests/test_sync_e2e.py::test_single_sync_missing_source_student_404_logs_failed PASSED [ 79%]
+tests/test_sync_e2e.py::test_custom_invalid_payload_422_logs_rejected_and_preserves_lms[bad_fields0] PASSED [ 81%]
+tests/test_sync_e2e.py::test_custom_invalid_payload_422_logs_rejected_and_preserves_lms[bad_fields1] PASSED [ 83%]
+tests/test_sync_e2e.py::test_custom_invalid_payload_422_logs_rejected_and_preserves_lms[bad_fields2] PASSED [ 85%]
+tests/test_sync_e2e.py::test_custom_invalid_payload_422_logs_rejected_and_preserves_lms[bad_fields3] PASSED [ 87%]
+tests/test_sync_e2e.py::test_custom_invalid_payload_422_logs_rejected_and_preserves_lms[bad_fields4] PASSED [ 89%]
+tests/test_sync_e2e.py::test_custom_invalid_payload_422_logs_rejected_and_preserves_lms[bad_fields5] PASSED [ 91%]
+tests/test_sync_e2e.py::test_custom_valid_payload_and_email_conflict_409 PASSED [ 93%]
+tests/test_sync_e2e.py::test_logs_query_filters_limit_and_audit_run_integrity PASSED [ 95%]
+tests/test_sync_e2e.py::test_health_returns_503_down_when_sync_db_unreachable PASSED [ 97%]
+tests/test_sync_e2e.py::test_single_sync_handles_422_from_academic_as_rejected_not_503 PASSED [100%]
+
+============================== warnings summary ===============================
+..\.venv\Lib\site-packages\fastapi\testclient.py:1
+  c:\THHT\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 49 passed, 1 warning in 3.62s ========================
