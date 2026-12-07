@@ -1,0 +1,184 @@
+================================================================================
+MINH CHUNG KIEM THU TU DONG E2E & THUC NGHIEM MYSQL - VU VAN TUAN (TV1)
+Thoi diem demo Dashboard / MySQL: 2026-12-06 20:19 - 20:31 +07:00
+Thoi diem thu thap log & chay lai pytest: 2026-12-07 13:05 +07:00
+Branch: main | Dich vu: Academic :8001 | LMS :8002 | Sync Middleware :8003
+================================================================================
+
+=== 1. MYSQL 8.0.44 ISOLATION CHECK (TRUE SILO) ===
+[academic_user] version=8.0.44 | user=academic_user@127.0.0.1 | db=academic_db
+  SHOW DATABASES -> ['academic_db', 'information_schema', 'performance_schema']
+  GRANT -> GRANT USAGE ON *.* TO `academic_user`@`127.0.0.1`
+  GRANT -> GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, REFERENCES, INDEX, ALTER ON `academic_db`.* TO `academic_user`@`127.0.0.1`
+
+[lms_user] version=8.0.44 | user=lms_user@127.0.0.1 | db=lms_db
+  SHOW DATABASES -> ['information_schema', 'lms_db', 'performance_schema']
+  GRANT -> GRANT USAGE ON *.* TO `lms_user`@`127.0.0.1`
+  GRANT -> GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, REFERENCES, INDEX, ALTER ON `lms_db`.* TO `lms_user`@`127.0.0.1`
+
+[sync_user] version=8.0.44 | user=sync_user@127.0.0.1 | db=sync_db
+  SHOW DATABASES -> ['information_schema', 'performance_schema', 'sync_db']
+  GRANT -> GRANT USAGE ON *.* TO `sync_user`@`127.0.0.1`
+  GRANT -> GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, REFERENCES, INDEX, ALTER ON `sync_db`.* TO `sync_user`@`127.0.0.1`
+
+--- Cross-DB Access Denial Test (academic_user -> lms_db.lms_students) ---
+EXPECTED DENIED: (1142, "SELECT command denied to user 'academic_user'@'localhost' for table 'lms_students'")
+
+--- Seed Script Execution (Demo Drift Mode — anh 02_seed_demo_drift_mysql.png) ---
+> .\.venv\Scripts\python.exe scripts\seed_data.py --mode demo-drift
+[seed_data] mode=demo-drift | academic_db=12 students | lms_db=12 students | drifted=['SV001', 'SV002']
+
+=== 2. LIVE MYSQL TABLES AFTER 5 SCENARIOS (DEMO 06/12/2026) ===
+(Ghi chu: sync_runs/sync_logs luu moc thoi gian UTC; Dashboard quy doi UTC+7)
+
+[academic_db.students] total=12:
+  SV001 | Nguyễn Sinh Viên 1  | sv1.new@gmail.com     | B24DCCC001 | ACTIVE
+  SV002 | Nguyễn Sinh Viên 2  | sv2.updated@gmail.com | B24DCCC002 | ACTIVE
+  SV003 | Nguyễn Sinh Viên 3  | sv3@gmail.com         | B24DCCC003 | ACTIVE
+  SV004 | Nguyễn Sinh Viên 4  | sv4@gmail.com         | B24DCCC004 | ACTIVE
+  SV005 | Nguyễn Sinh Viên 5  | sv5@gmail.com         | B24DCCC005 | ACTIVE
+  SV006 | Nguyễn Sinh Viên 6  | sv6@gmail.com         | B24DCCC006 | ACTIVE
+  SV007 | Nguyễn Sinh Viên 7  | sv7@gmail.com         | B24DCCC007 | ACTIVE
+  SV008 | Nguyễn Sinh Viên 8  | sv8@gmail.com         | B24DCCC008 | ACTIVE
+  SV009 | Nguyễn Sinh Viên 9  | sv9@gmail.com         | B24DCCC009 | ACTIVE
+  SV010 | Nguyễn Sinh Viên 10 | sv10@gmail.com        | B24DCCC010 | ACTIVE
+  SV011 | Nguyễn Sinh Viên 11 | sv11@gmail.com        | B24DCCC011 | ACTIVE
+  SV012 | Nguyễn Sinh Viên 12 | sv12@gmail.com        | B24DCCC012 | ACTIVE
+
+[lms_db.lms_students] total=12:
+  SV001 | Nguyễn Sinh Viên 1  | sv1.new@gmail.com     | B24DCCC001 | ACTIVE
+  SV002 | Nguyễn Sinh Viên 2  | sv2.updated@gmail.com | B24DCCC002 | ACTIVE
+  SV003 | Nguyễn Sinh Viên 3  | sv3@gmail.com         | B24DCCC003 | ACTIVE
+  SV004 | Nguyễn Sinh Viên 4  | sv4@gmail.com         | B24DCCC004 | ACTIVE
+  SV005 | Nguyễn Sinh Viên 5  | sv5@gmail.com         | B24DCCC005 | ACTIVE
+  SV006 | Nguyễn Sinh Viên 6  | sv6@gmail.com         | B24DCCC006 | ACTIVE
+  SV007 | Nguyễn Sinh Viên 7  | sv7@gmail.com         | B24DCCC007 | ACTIVE
+  SV008 | Nguyễn Sinh Viên 8  | sv8@gmail.com         | B24DCCC008 | ACTIVE
+  SV009 | Nguyễn Sinh Viên 9  | sv9@gmail.com         | B24DCCC009 | ACTIVE
+  SV010 | Nguyễn Sinh Viên 10 | sv10@gmail.com        | B24DCCC010 | ACTIVE
+  SV011 | Nguyễn Sinh Viên 11 | sv11@gmail.com        | B24DCCC011 | ACTIVE
+  SV012 | Nguyễn Sinh Viên 12 | sv12@gmail.com        | B24DCCC012 | ACTIVE
+
+[sync_db.sync_runs] total=14 (5 phien chot KB1-KB5 gan nhat):
+  c59e0928-d4e1-41eb-a081-08ddddd65e31 | mode=FULL           | started=2026-12-06 13:30:51 | total=12 | ok=1 | unch=11 | rej=0 | fail=0
+  c9e578d7-fd1b-451b-a0e0-b5d2733fce7e | mode=FULL           | started=2026-12-06 13:27:14 | total=12 | ok=0 | unch=0  | rej=0 | fail=12
+  a82de7bd-9234-437e-91b1-35e22eb0dd49 | mode=CUSTOM_PAYLOAD | started=2026-12-06 13:25:05 | total=1  | ok=0 | unch=0  | rej=1 | fail=0
+  182f9226-8af5-4272-87ae-28f07bdef584 | mode=FULL           | started=2026-12-06 13:24:15 | total=12 | ok=0 | unch=12 | rej=0 | fail=0
+  b69b34ce-a7d4-4c67-9cd2-a3b2851a572e | mode=FULL           | started=2026-12-06 13:22:00 | total=12 | ok=2 | unch=10 | rej=0 | fail=0
+
+[sync_db.sync_logs] total=69 (cac dong id=21..69 thuoc 5 phien chot KB2-KB5):
+  id=69 | run=c59e0928... | ts=2026-12-06 13:30:51 | SV012 | NOOP     | sv12@gmail.com     -> sv12@gmail.com        | UNCHANGED | err=None
+  id=68 | run=c59e0928... | ts=2026-12-06 13:30:51 | SV011 | NOOP     | sv11@gmail.com     -> sv11@gmail.com        | UNCHANGED | err=None
+  id=67 | run=c59e0928... | ts=2026-12-06 13:30:51 | SV010 | NOOP     | sv10@gmail.com     -> sv10@gmail.com        | UNCHANGED | err=None
+  id=66 | run=c59e0928... | ts=2026-12-06 13:30:51 | SV009 | NOOP     | sv9@gmail.com      -> sv9@gmail.com         | UNCHANGED | err=None
+  id=65 | run=c59e0928... | ts=2026-12-06 13:30:51 | SV008 | NOOP     | sv8@gmail.com      -> sv8@gmail.com         | UNCHANGED | err=None
+  id=64 | run=c59e0928... | ts=2026-12-06 13:30:51 | SV007 | NOOP     | sv7@gmail.com      -> sv7@gmail.com         | UNCHANGED | err=None
+  id=63 | run=c59e0928... | ts=2026-12-06 13:30:51 | SV006 | NOOP     | sv6@gmail.com      -> sv6@gmail.com         | UNCHANGED | err=None
+  id=62 | run=c59e0928... | ts=2026-12-06 13:30:51 | SV005 | NOOP     | sv5@gmail.com      -> sv5@gmail.com         | UNCHANGED | err=None
+  id=61 | run=c59e0928... | ts=2026-12-06 13:30:51 | SV004 | NOOP     | sv4@gmail.com      -> sv4@gmail.com         | UNCHANGED | err=None
+  id=60 | run=c59e0928... | ts=2026-12-06 13:30:51 | SV003 | NOOP     | sv3@gmail.com      -> sv3@gmail.com         | UNCHANGED | err=None
+  id=59 | run=c59e0928... | ts=2026-12-06 13:30:51 | SV002 | UPDATE   | sv2.new@gmail.com  -> sv2.updated@gmail.com | SUCCESS   | err=None
+  id=58 | run=c59e0928... | ts=2026-12-06 13:30:51 | SV001 | NOOP     | sv1.new@gmail.com  -> sv1.new@gmail.com     | UNCHANGED | err=None
+  id=57 | run=c9e578d7... | ts=2026-12-06 13:27:16 | SV012 | ERROR    | None               -> sv12@gmail.com        | FAILED    | err=TARGET_TIMEOUT
+  id=56 | run=c9e578d7... | ts=2026-12-06 13:27:16 | SV011 | ERROR    | None               -> sv11@gmail.com        | FAILED    | err=TARGET_TIMEOUT
+  id=55 | run=c9e578d7... | ts=2026-12-06 13:27:16 | SV010 | ERROR    | None               -> sv10@gmail.com        | FAILED    | err=TARGET_TIMEOUT
+  id=54 | run=c9e578d7... | ts=2026-12-06 13:27:16 | SV009 | ERROR    | None               -> sv9@gmail.com         | FAILED    | err=TARGET_TIMEOUT
+  id=53 | run=c9e578d7... | ts=2026-12-06 13:27:16 | SV008 | ERROR    | None               -> sv8@gmail.com         | FAILED    | err=TARGET_TIMEOUT
+  id=52 | run=c9e578d7... | ts=2026-12-06 13:27:16 | SV007 | ERROR    | None               -> sv7@gmail.com         | FAILED    | err=TARGET_TIMEOUT
+  id=51 | run=c9e578d7... | ts=2026-12-06 13:27:16 | SV006 | ERROR    | None               -> sv6@gmail.com         | FAILED    | err=TARGET_TIMEOUT
+  id=50 | run=c9e578d7... | ts=2026-12-06 13:27:16 | SV005 | ERROR    | None               -> sv5@gmail.com         | FAILED    | err=TARGET_TIMEOUT
+  id=49 | run=c9e578d7... | ts=2026-12-06 13:27:16 | SV004 | ERROR    | None               -> sv4@gmail.com         | FAILED    | err=TARGET_TIMEOUT
+  id=48 | run=c9e578d7... | ts=2026-12-06 13:27:16 | SV003 | ERROR    | None               -> sv3@gmail.com         | FAILED    | err=TARGET_TIMEOUT
+  id=47 | run=c9e578d7... | ts=2026-12-06 13:27:16 | SV002 | ERROR    | None               -> sv2.updated@gmail.com | FAILED    | err=TARGET_TIMEOUT
+  id=46 | run=c9e578d7... | ts=2026-12-06 13:27:16 | SV001 | ERROR    | None               -> sv1.new@gmail.com     | FAILED    | err=TARGET_TIMEOUT
+  id=45 | run=a82de7bd... | ts=2026-12-06 13:25:05 | SV003 | VALIDATE | None               -> email-khong-hop-le    | REJECTED  | err=INVALID_DATA
+  id=44 | run=182f9226... | ts=2026-12-06 13:24:15 | SV012 | NOOP     | sv12@gmail.com     -> sv12@gmail.com        | UNCHANGED | err=None
+  id=43 | run=182f9226... | ts=2026-12-06 13:24:15 | SV011 | NOOP     | sv11@gmail.com     -> sv11@gmail.com        | UNCHANGED | err=None
+  id=42 | run=182f9226... | ts=2026-12-06 13:24:15 | SV010 | NOOP     | sv10@gmail.com     -> sv10@gmail.com        | UNCHANGED | err=None
+  id=41 | run=182f9226... | ts=2026-12-06 13:24:15 | SV009 | NOOP     | sv9@gmail.com      -> sv9@gmail.com         | UNCHANGED | err=None
+  id=40 | run=182f9226... | ts=2026-12-06 13:24:15 | SV008 | NOOP     | sv8@gmail.com      -> sv8@gmail.com         | UNCHANGED | err=None
+  id=39 | run=182f9226... | ts=2026-12-06 13:24:15 | SV007 | NOOP     | sv7@gmail.com      -> sv7@gmail.com         | UNCHANGED | err=None
+  id=38 | run=182f9226... | ts=2026-12-06 13:24:15 | SV006 | NOOP     | sv6@gmail.com      -> sv6@gmail.com         | UNCHANGED | err=None
+  id=37 | run=182f9226... | ts=2026-12-06 13:24:15 | SV005 | NOOP     | sv5@gmail.com      -> sv5@gmail.com         | UNCHANGED | err=None
+  id=36 | run=182f9226... | ts=2026-12-06 13:24:15 | SV004 | NOOP     | sv4@gmail.com      -> sv4@gmail.com         | UNCHANGED | err=None
+  id=35 | run=182f9226... | ts=2026-12-06 13:24:15 | SV003 | NOOP     | sv3@gmail.com      -> sv3@gmail.com         | UNCHANGED | err=None
+  id=34 | run=182f9226... | ts=2026-12-06 13:24:15 | SV002 | NOOP     | sv2.new@gmail.com  -> sv2.new@gmail.com     | UNCHANGED | err=None
+  id=33 | run=182f9226... | ts=2026-12-06 13:24:15 | SV001 | NOOP     | sv1.new@gmail.com  -> sv1.new@gmail.com     | UNCHANGED | err=None
+  id=32 | run=b69b34ce... | ts=2026-12-06 13:22:00 | SV012 | NOOP     | sv12@gmail.com     -> sv12@gmail.com        | UNCHANGED | err=None
+  id=31 | run=b69b34ce... | ts=2026-12-06 13:22:00 | SV011 | NOOP     | sv11@gmail.com     -> sv11@gmail.com        | UNCHANGED | err=None
+  id=30 | run=b69b34ce... | ts=2026-12-06 13:22:00 | SV010 | NOOP     | sv10@gmail.com     -> sv10@gmail.com        | UNCHANGED | err=None
+  id=29 | run=b69b34ce... | ts=2026-12-06 13:22:00 | SV009 | NOOP     | sv9@gmail.com      -> sv9@gmail.com         | UNCHANGED | err=None
+  id=28 | run=b69b34ce... | ts=2026-12-06 13:22:00 | SV008 | NOOP     | sv8@gmail.com      -> sv8@gmail.com         | UNCHANGED | err=None
+  id=27 | run=b69b34ce... | ts=2026-12-06 13:22:00 | SV007 | NOOP     | sv7@gmail.com      -> sv7@gmail.com         | UNCHANGED | err=None
+  id=26 | run=b69b34ce... | ts=2026-12-06 13:22:00 | SV006 | NOOP     | sv6@gmail.com      -> sv6@gmail.com         | UNCHANGED | err=None
+  id=25 | run=b69b34ce... | ts=2026-12-06 13:22:00 | SV005 | NOOP     | sv5@gmail.com      -> sv5@gmail.com         | UNCHANGED | err=None
+  id=24 | run=b69b34ce... | ts=2026-12-06 13:22:00 | SV004 | NOOP     | sv4@gmail.com      -> sv4@gmail.com         | UNCHANGED | err=None
+  id=23 | run=b69b34ce... | ts=2026-12-06 13:22:00 | SV003 | NOOP     | sv3@gmail.com      -> sv3@gmail.com         | UNCHANGED | err=None
+  id=22 | run=b69b34ce... | ts=2026-12-06 13:22:00 | SV002 | UPDATE   | sv2@gmail.com      -> sv2.new@gmail.com     | SUCCESS   | err=None
+  id=21 | run=b69b34ce... | ts=2026-12-06 13:22:00 | SV001 | UPDATE   | sv1@gmail.com      -> sv1.new@gmail.com     | SUCCESS   | err=None
+
+=== 3. AUTOMATED TEST SUITE (pytest -v) ===
+============================= test session starts =============================
+platform win32 -- Python 3.13.2, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Admin\Downloads\BTL_THHT_Nhom20\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Admin\Downloads\BTL_THHT_Nhom20
+plugins: anyio-4.16.0
+collecting ... collected 49 items
+
+tests/test_academic.py::test_health_check_empty_and_with_students PASSED [  2%]
+tests/test_academic.py::test_create_list_and_get_student_with_normalization PASSED [  4%]
+tests/test_academic.py::test_get_student_not_found_matches_contract PASSED [  6%]
+tests/test_academic.py::test_create_duplicate_student_id_and_email_returns_409 PASSED [  8%]
+tests/test_academic.py::test_create_invalid_student_returns_422[bad_payload0] PASSED [ 10%]
+tests/test_academic.py::test_create_invalid_student_returns_422[bad_payload1] PASSED [ 12%]
+tests/test_academic.py::test_create_invalid_student_returns_422[bad_payload2] PASSED [ 14%]
+tests/test_academic.py::test_create_invalid_student_returns_422[bad_payload3] PASSED [ 16%]
+tests/test_academic.py::test_create_invalid_student_returns_422[bad_payload4] PASSED [ 18%]
+tests/test_academic.py::test_create_invalid_student_returns_422[bad_payload5] PASSED [ 20%]
+tests/test_academic.py::test_create_invalid_student_returns_422[bad_payload6] PASSED [ 22%]
+tests/test_academic.py::test_create_invalid_student_returns_422[bad_payload7] PASSED [ 24%]
+tests/test_academic.py::test_create_invalid_student_returns_422[bad_payload8] PASSED [ 26%]
+tests/test_academic.py::test_create_invalid_student_returns_422[bad_payload9] PASSED [ 28%]
+tests/test_academic.py::test_create_invalid_student_returns_422[bad_payload10] PASSED [ 30%]
+tests/test_academic.py::test_update_email_success_self_noop_conflict_not_found_and_invalid PASSED [ 32%]
+tests/test_academic.py::test_update_full_profile_success_conflict_not_found_and_invalid PASSED [ 34%]
+tests/test_academic.py::test_seed_dataset_matches_academic_validation_rules PASSED [ 36%]
+tests/test_lms.py::test_health_and_empty_students PASSED                 [ 38%]
+tests/test_lms.py::test_get_student_not_found PASSED                     [ 40%]
+tests/test_lms.py::test_sync_upsert_create_update_noop_idempotent PASSED [ 42%]
+tests/test_lms.py::test_sync_rejects_path_body_mismatch_400 PASSED       [ 44%]
+tests/test_lms.py::test_sync_rejects_email_conflict_409 PASSED           [ 46%]
+tests/test_lms.py::test_sync_rejects_invalid_payload_422_and_preserves_existing_data[bad_overrides0] PASSED [ 48%]
+tests/test_lms.py::test_sync_rejects_invalid_payload_422_and_preserves_existing_data[bad_overrides1] PASSED [ 51%]
+tests/test_lms.py::test_sync_rejects_invalid_payload_422_and_preserves_existing_data[bad_overrides2] PASSED [ 53%]
+tests/test_lms.py::test_sync_rejects_invalid_payload_422_and_preserves_existing_data[bad_overrides3] PASSED [ 55%]
+tests/test_lms.py::test_sync_rejects_invalid_payload_422_and_preserves_existing_data[bad_overrides4] PASSED [ 57%]
+tests/test_lms.py::test_seed_data_clean_and_demo_drift_modes PASSED      [ 59%]
+tests/test_sync_e2e.py::test_true_silo_isolation_in_sync_config PASSED   [ 61%]
+tests/test_sync_e2e.py::test_health_reports_up_and_dependency_outages_with_200 PASSED [ 63%]
+tests/test_sync_e2e.py::test_dashboard_root_endpoint_serves_html PASSED  [ 65%]
+tests/test_sync_e2e.py::test_demo_drift_seed_and_compare_before_sync PASSED [ 67%]
+tests/test_sync_e2e.py::test_full_e2e_email_change_sync_audit_logs_and_idempotency PASSED [ 69%]
+tests/test_sync_e2e.py::test_new_student_in_academic_shows_missing_and_syncs_via_create PASSED [ 71%]
+tests/test_sync_e2e.py::test_compare_detects_non_email_field_drift PASSED [ 73%]
+tests/test_sync_e2e.py::test_compare_returns_503_when_dependency_unavailable PASSED [ 75%]
+tests/test_sync_e2e.py::test_lms_down_and_timeout_failures_log_failed_and_recover_on_restart PASSED [ 77%]
+tests/test_sync_e2e.py::test_single_sync_missing_source_student_404_logs_failed PASSED [ 79%]
+tests/test_sync_e2e.py::test_custom_invalid_payload_422_logs_rejected_and_preserves_lms[bad_fields0] PASSED [ 81%]
+tests/test_sync_e2e.py::test_custom_invalid_payload_422_logs_rejected_and_preserves_lms[bad_fields1] PASSED [ 83%]
+tests/test_sync_e2e.py::test_custom_invalid_payload_422_logs_rejected_and_preserves_lms[bad_fields2] PASSED [ 85%]
+tests/test_sync_e2e.py::test_custom_invalid_payload_422_logs_rejected_and_preserves_lms[bad_fields3] PASSED [ 87%]
+tests/test_sync_e2e.py::test_custom_invalid_payload_422_logs_rejected_and_preserves_lms[bad_fields4] PASSED [ 89%]
+tests/test_sync_e2e.py::test_custom_invalid_payload_422_logs_rejected_and_preserves_lms[bad_fields5] PASSED [ 91%]
+tests/test_sync_e2e.py::test_custom_valid_payload_and_email_conflict_409 PASSED [ 93%]
+tests/test_sync_e2e.py::test_logs_query_filters_limit_and_audit_run_integrity PASSED [ 95%]
+tests/test_sync_e2e.py::test_health_returns_503_down_when_sync_db_unreachable PASSED [ 97%]
+tests/test_sync_e2e.py::test_single_sync_handles_422_from_academic_as_rejected_not_503 PASSED [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\Admin\Downloads\BTL_THHT_Nhom20\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 49 passed, 1 warning in 2.29s ========================
